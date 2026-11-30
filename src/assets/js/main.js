@@ -8,18 +8,58 @@
     if (head) head.classList.toggle('menu', open); solid();
   });
 
-  // Menu mobile : rubriques en accordéon
-  document.querySelectorAll('.sub-tg').forEach(bt => bt.addEventListener('click', () => {
-    const li = bt.parentElement, open = !li.classList.contains('open');
-    document.querySelectorAll('.has-sub.open').forEach(x => { if (x !== li) { x.classList.remove('open'); x.querySelector('.sub-tg').setAttribute('aria-expanded', 'false'); } });
-    li.classList.toggle('open', open); bt.setAttribute('aria-expanded', String(open));
-  }));
-  // Fermer le mégamenu après un clic sur un lien d'ancre (même page)
-  document.querySelectorAll('.mega a[href*="#"]').forEach(a => a.addEventListener('click', () => { if (t && nav && nav.classList.contains('open')) t.click(); document.activeElement && document.activeElement.blur(); }));
+  // Menus déroulants : ouverture avec léger délai (pas de clignotement au survol), passage direct d'une rubrique à l'autre,
+  // clavier (Tab, Échap), tablette (1er toucher ouvre, 2e suit le lien), accordéon sur mobile
+  const desk = () => matchMedia('(min-width:1181px)').matches;
+  const subs = [...document.querySelectorAll('.has-sub')];
+  let openEl = null, tOpen, tClose, lastPointer = 'mouse';
+  const place = el => {
+    const dd = el.querySelector('.dd'); if (!dd || !desk()) return;
+    dd.style.setProperty('--dd-x', '-20px');
+    const a = el.getBoundingClientRect(), w = dd.offsetWidth, m = 16, vw = document.documentElement.clientWidth;
+    let x = -20; if (a.left + x + w > vw - m) x = vw - m - w - a.left; if (a.left + x < m) x = m - a.left;
+    dd.style.setProperty('--dd-x', Math.round(x) + 'px');
+  };
+  const setOpen = el => {
+    clearTimeout(tOpen); clearTimeout(tClose);
+    if (openEl === el) return;
+    if (openEl) { openEl.classList.remove('open'); const a = openEl.querySelector('.dd-top'); if (a) a.setAttribute('aria-expanded', 'false'); }
+    openEl = el;
+    if (el) { place(el); el.classList.add('open'); const a = el.querySelector('.dd-top'); if (a) a.setAttribute('aria-expanded', 'true'); }
+    if (head) { head.classList.toggle('hov', !!el && desk()); solid(); }
+  };
+  const typing = el => el && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  subs.forEach(el => {
+    el.addEventListener('pointerenter', e => {
+      lastPointer = e.pointerType; if (!desk() || e.pointerType === 'touch') return;
+      clearTimeout(tClose); clearTimeout(tOpen);
+      if (openEl && openEl !== el) setOpen(el); else tOpen = setTimeout(() => setOpen(el), 110);
+    });
+    el.addEventListener('pointerleave', e => {
+      if (!desk() || e.pointerType === 'touch') return;
+      clearTimeout(tOpen); if (typing(el)) return;
+      tClose = setTimeout(() => { if (openEl === el) setOpen(null); }, 260);
+    });
+    el.addEventListener('focusin', () => { if (desk()) setOpen(el); });
+    el.addEventListener('focusout', e => { if (desk() && !el.contains(e.relatedTarget)) setTimeout(() => { if (openEl === el && !el.contains(document.activeElement)) setOpen(null); }, 0); });
+    const top = el.querySelector('.dd-top');
+    if (top) top.addEventListener('click', e => { if (desk() && lastPointer === 'touch' && openEl !== el) { e.preventDefault(); setOpen(el); } });
+    const tg = el.querySelector('.sub-tg');
+    if (tg) tg.addEventListener('click', () => {
+      const open = !el.classList.contains('open');
+      subs.forEach(x => { if (x !== el) { x.classList.remove('open'); const b = x.querySelector('.sub-tg'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+      el.classList.toggle('open', open); tg.setAttribute('aria-expanded', String(open)); openEl = open ? el : null;
+    });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openEl && desk()) { const a = openEl.querySelector('.dd-top'); setOpen(null); if (a) a.focus(); } });
+  document.addEventListener('pointerdown', e => { if (openEl && desk() && !openEl.contains(e.target)) setOpen(null); });
+  const placeAll = () => subs.forEach(place); placeAll();
+  addEventListener('resize', placeAll); if (document.fonts) document.fonts.ready.then(placeAll);
+  // Un lien d'ancre dans un menu ferme le menu (même page)
+  document.querySelectorAll('.dd a[href*="#"]').forEach(a => a.addEventListener('click', () => { setOpen(null); if (t && nav && nav.classList.contains('open')) t.click(); }));
 
-  // En-tête transparent sur le héros de l'accueil : devient blanc au défilement
+  // En-tête transparent sur le héros de l'accueil : devient blanc au défilement ou à l'ouverture d'un menu
   function solid() { if (head && head.classList.contains('over')) head.classList.toggle('solid', scrollY > 40 || head.classList.contains('menu') || head.classList.contains('hov')); }
-  document.querySelectorAll('.has-mega').forEach(h => { h.addEventListener('mouseenter', () => { if (matchMedia('(min-width:1081px)').matches && head) { head.classList.add('hov'); solid(); } }); h.addEventListener('mouseleave', () => { if (head) { head.classList.remove('hov'); solid(); } }); });
   addEventListener('scroll', solid, { passive: true }); solid();
 
   // Héros : photos de chantier en fondu enchaîné
