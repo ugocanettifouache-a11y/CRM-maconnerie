@@ -272,7 +272,7 @@ const HERO_SLIDES = [['voute', 'voute-pierre-2'], ['piscine', 'piscine-escalier'
 });
 
 // ---------- Avant / après géant (accueil) ----------
-const BAX = ['toiture-sinistre', 'piscine-beton', 'salle-eau', 'wc-renovation', 'mur-cloture'].map(id => REAL.find(r => r.id === id)).filter(r => r && r.avant);
+const BAX = ['mur-enduit-monocouche', 'toiture-sinistre', 'piscine-beton', 'salle-eau', 'wc-renovation'].map(id => REAL.find(r => r.id === id)).filter(r => r && r.avant);
 
 // ---------- Avis clients Google (uniquement de vrais avis recopiés dans data/avis.json) ----------
 const stars = n => `<span class="stars" aria-label="${n} sur 5">${'★'.repeat(Math.round(n))}${'☆'.repeat(5 - Math.round(n))}</span>`;
@@ -364,7 +364,7 @@ add('/', {
 <section class="section">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Carnet de chantier</span><h2>Trois chantiers racontés.</h2></div><p class="lead">Une voûte en pierre remise à nu, la façade d'un mas rejointoyée, un bassin en béton armé face aux Cévennes : le bâti ancien comme le neuf.</p></div>
-    <div class="stories">${STORIES.map(story).join('')}</div>
+    <div class="stories cards">${STORIES.map(story).join('')}</div>
   </div>
 </section>
 

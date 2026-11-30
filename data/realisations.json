@@ -1,5 +1,16 @@
 [
   {
+    "id": "mur-enduit-monocouche",
+    "titre": "Mur de clôture enduit au monocouche",
+    "metier": "enduits-facades",
+    "lieu": "Gard",
+    "date": "2026-11-27",
+    "description": "Un long mur de clôture en blocs béton, mis en valeur par un enduit monocouche Parexlanko J39 : une finition propre, d'un seul ton, qui protège la maçonnerie.",
+    "image": "/assets/photos/mur-enduit-apres.jpg",
+    "avant": "/assets/photos/mur-enduit-avant.jpg",
+    "parole": "Mise en valeur de ce mur de clôture par l'application d'un enduit monocouche Parexlanko J39."
+  },
+  {
     "id": "terrasse-escalier-piscine",
     "titre": "Terrasse et escalier au bord de la piscine",
     "metier": "terrasses-exterieurs",
