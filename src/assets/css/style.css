@@ -3,11 +3,11 @@
   IDEA    : la planche de chantier : grands aplats noirs, photos pleine hauteur, étiquettes bordeaux.
   PICTURE : ses photos de chantier en pleine hauteur, jamais en vignette timide.
   COLOUR  : noir CRM, bordeaux CRM #841536, blanc chaud.
-  TYPE    : EB Garamond (titres, écho au « CRM » classique du logo) + Manrope (texte).
+  TYPE    : Fraunces (titres, empattements doux et chaleureux) + Manrope (texte).
 */
-@font-face{font-family:Garamond;font-weight:500;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Garamond;font-weight:600;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Garamond;font-weight:500;font-style:italic;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:500;font-display:swap;src:url(/assets/fonts/fraunces-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:500;font-style:italic;font-display:swap;src:url(/assets/fonts/fraunces-latin-500-italic.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(/assets/fonts/manrope-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(/assets/fonts/manrope-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(/assets/fonts/manrope-latin-600-normal.woff2) format("woff2")}
@@ -16,7 +16,7 @@
 :root{
   --ink:#0B0B0C; --ink-2:#161616; --bdx:#841536; --bdx-d:#6A0F2A; --bdx-l:#D98BA4;
   --paper:#F7F4EF; --stone:#ECE6DC; --line:#E1D9CD; --mute:#6B665F; --mute-d:#B3ADA4; --white:#fff;
-  --serif:Garamond,"EB Garamond","Times New Roman",serif; --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:Fraunces,Georgia,"Times New Roman",serif; --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --wrap:clamp(1260px,66vw,2200px); --gut:clamp(20px,4.5vw,64px);
 }
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -24,7 +24,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:90p
 body{margin:0;font:400 17px/1.7 var(--sans);color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.04;letter-spacing:-.015em;margin:0 0 .4em;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.04;letter-spacing:-.02em;margin:0 0 .4em;text-wrap:balance}
 h1{font-size:clamp(2.8rem,6vw,5.4rem)}
 h2{font-size:clamp(2.1rem,3.9vw,3.4rem)}
 h3{font-size:clamp(1.4rem,1.9vw,1.7rem);line-height:1.12}

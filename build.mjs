@@ -136,7 +136,7 @@ ${(noindex || !INDEX) ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:image" content="${S.url}${image}">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css?v=${V.css}">
 ${ld}
