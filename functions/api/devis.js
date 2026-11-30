@@ -20,8 +20,12 @@ export async function onRequestPost({ request, env }) {
 
   const lignes = [
     ['Nom', nom], ['Téléphone', tel], ['E-mail', d.email], ['Commune', d.commune],
-    ['Travaux', d.travaux], ['Délai', d.delai], ['Projet', message]
+    ['Travaux', d.travaux], ['Délai', d.delai], ['Rappel', d.rappel], ['Secteur', d.zone], ['Projet', message]
   ];
+  // Photos jointes (déjà réduites dans le navigateur) : 4 au maximum, 3 Mo chacune au plus
+  const photos = (Array.isArray(d.photos) ? d.photos : []).slice(0, 4)
+    .filter(p => p && typeof p.data === 'string' && /^[A-Za-z0-9+/=]+$/.test(p.data) && p.data.length < 4e6)
+    .map((p, i) => ({ filename: String(p.name || `photo-${i + 1}.jpg`).replace(/[^\w.\- ]/g, '_').slice(0, 80), content: p.data }));
   const html = `<h2>Nouvelle demande de devis</h2><table cellpadding="6">${lignes.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v || '—').replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
 
   const r = await fetch('https://api.resend.com/emails', {
@@ -31,7 +35,8 @@ export async function onRequestPost({ request, env }) {
       from: env.MAIL_FROM, to: [env.MAIL_TO],
       reply_to: d.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? d.email : undefined,
       subject: `Devis : ${d.travaux || 'travaux'} — ${d.commune || ''} (${nom})`,
-      html
+      html: html + (photos.length ? `<p>${photos.length} photo(s) en pièce jointe.</p>` : ''),
+      attachments: photos.length ? photos : undefined
     })
   });
   if (!r.ok) return json({ ok: false, error: 'envoi' }, 502);

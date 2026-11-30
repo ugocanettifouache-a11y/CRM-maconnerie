@@ -226,8 +226,8 @@ const faqLd = faq => ({ '@context': 'https://schema.org', '@type': 'FAQPage', ma
 
 // ---------- Blocs ----------
 const crumbs = items => `<nav class="crumbs" aria-label="Fil d'Ariane">${items.map(([n, p], i) => i < items.length - 1 ? `<a href="${p}">${esc(n)}</a> / ` : `<span aria-current="page">${esc(n)}</span>`).join('')}</nav>`;
-const pageHero = ({ kicker, h1, lead, crumbItems, btns = true, img, cap, bg, wall }) => `<section class="page-hero on-dark${img ? ' has-ph' : ''}${bg ? ' has-bg' : ''}${wall ? ' zone-hero' : ''}">${wall || ''}${bg ? `<div class="ph-bg" aria-hidden="true"><img src="${bg.src}" srcset="${bg.src.replace('.jpg', '-1000.jpg')} 1000w, ${bg.src} 1920w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high"></div>` : ''}<div class="t">
-  ${crumbItems ? crumbs(crumbItems) : ''}<div><span class="eyebrow">${kicker}</span></div><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}
+const pageHero = ({ kicker, h1, lead, crumbItems, btns = true, img, cap, bg, wall, extra = '' }) => `<section class="page-hero on-dark${img ? ' has-ph' : ''}${bg ? ' has-bg' : ''}${wall ? ' zone-hero' : ''}">${wall || ''}${bg ? `<div class="ph-bg" aria-hidden="true"><img src="${bg.src}" srcset="${bg.src.replace('.jpg', '-1000.jpg')} 1000w, ${bg.src} 1920w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high"></div>` : ''}<div class="t">
+  ${crumbItems ? crumbs(crumbItems) : ''}<div><span class="eyebrow">${kicker}</span></div><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${extra}
   ${btns ? `<div class="btns"><a class="btn btn-primary" href="/contact/">Demander un devis gratuit</a><a class="btn btn-line" href="tel:${S.telephoneLien}">${I.phone} ${esc(S.telephone)}</a></div>` : ''}
 </div>${img ? `<div class="ph"><img src="${img}" alt="" width="800" height="900" fetchpriority="high">${cap ? `<span class="ph-cap"><b>${esc(cap[0])}</b>${esc(cap[1] || '')}</span>` : ''}</div>` : ''}${bg && bg.credit ? `<p class="ph-credit">${bg.credit}</p>` : ''}</section>`;
 const cta = (titre = 'Parlons de votre <em>projet.</em>', texte = 'La visite et le devis sont gratuits, sans engagement. Nous vous rappelons sous 48 h.') => `<section class="cta on-dark"><div class="wrap">
@@ -600,44 +600,88 @@ add('/a-propos/', {
 });
 
 // ---------- Contact ----------
+const I_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const I_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const STEPS = ['Votre projet', 'Où et quand', 'Les détails', 'Vos coordonnées'];
+const HINTS = { 'renovation': ['Ouvrir un mur porteur', 'Reprise de plancher', 'Rénovation de voûte'], 'salles-de-bain': ["Douche à l'italienne", 'Pose de faïence', 'Salle de bain complète'], 'toitures-genoises': ['Tuiles à reprendre', 'Génoise abîmée', 'Fuite de toiture'], 'terrasses-exterieurs': ['Terrasse en pierre', 'Escalier extérieur', 'Dalle béton'], 'piscines': ['Piscine neuve', 'Margelles et plage', 'Pool-house'], 'construction-extension': ['Extension de maison', 'Garage', 'Dalle et fondations'], 'murs-clotures': ['Mur de clôture', 'Mur de soutènement', 'Piliers de portail'], 'enduits-facades': ['Enduit à la chaux', 'Enduit monocouche', 'Rejointoiement de pierres'] };
 add('/contact/', {
   title: 'Contact et devis gratuit | CRM Maçonnerie Générale, Quissac',
-  desc: 'Demandez un devis gratuit à CRM Maçonnerie Générale, maçon à Quissac : formulaire guidé, téléphone ou e-mail. Réponse sous 48 h.',
+  desc: 'Demandez un devis gratuit à CRM Maçonnerie Générale, maçon à Quissac : demande guidée en 4 étapes avec photos, téléphone, WhatsApp ou e-mail. Réponse sous 48 h.',
   schema: [crumbsLd([['Accueil', '/'], ['Contact', '/contact/']])],
-  body: pageHero({ kicker: 'Contact', h1: 'Parlons de <em>votre projet.</em>', lead: 'Décrivez vos travaux en deux minutes : nous vous rappelons sous 48 h pour convenir d’une visite.', crumbItems: [['Accueil', '/'], ['Contact', '/contact/']], btns: false }) + `
-<section class="section"><div class="wrap split contact-split">
-  <form class="form" id="devis" data-mail="${esc(S.email)}" novalidate>
-    <h2 style="font-size:2rem">Demande de devis</h2>
-    <fieldset class="chips"><legend class="legend">Quels travaux ? <small>(plusieurs choix possibles)</small></legend>
-      ${METIERS.map(m => `<label><input type="checkbox" name="travaux" value="${esc(m.nom)}"><span>${esc(m.nom)}</span></label>`).join('')}
-      <label><input type="checkbox" name="travaux" value="Autre"><span>Autre</span></label>
+  body: pageHero({ kicker: 'Contact & devis gratuit', h1: 'Parlons de <em>votre projet.</em>', lead: 'Quatre petites étapes, deux minutes, et nous vous rappelons sous 48 h pour venir voir sur place. Pressé ? Le téléphone reste le plus rapide.', crumbItems: [['Accueil', '/'], ['Contact', '/contact/']], btns: false, bg: { src: '/assets/hero/mas.jpg' },
+    extra: `<div class="qc">
+      <a class="qc-i" href="tel:${S.telephoneLien}"><span class="qc-ic">${I.phone}</span><span><small>Appeler</small><b>${esc(S.telephone)}</b></span></a>
+      <a class="qc-i" href="${WA}" target="_blank" rel="noopener"><span class="qc-ic wa">${I.wa}</span><span><small>WhatsApp</small><b>Message et photos</b></span></a>
+      <a class="qc-i" href="mailto:${esc(S.email)}"><span class="qc-ic">${I.mail}</span><span><small>E-mail</small><b>Nous écrire</b></span></a>
+    </div>` })
+    + `<section class="section paper devis-sec" id="demande"><div class="wrap devis-grid">
+  <form class="wz" id="devis" data-mail="${esc(S.email)}" data-wa="${S.whatsapp}" data-tel="${S.telephoneLien}" data-tel-aff="${esc(S.telephone)}" data-lat="${BASE.lat}" data-lng="${BASE.lng}" data-r="${S.rayonKm}" novalidate>
+    <div class="wz-head">
+      <p class="wz-k">Demande de devis gratuit</p>
+      <ol class="wz-prog">${STEPS.map((s, i) => `<li${i === 0 ? ' class="on"' : ''}><span>${i + 1}</span>${s}</li>`).join('')}</ol>
+      <div class="wz-bar"><i></i></div>
+    </div>
+
+    <fieldset class="wz-step on" data-step="1">
+      <legend class="wz-t">Quels travaux envisagez-vous ? <small>Plusieurs choix possibles</small></legend>
+      <div class="wz-tiles">${METIERS.map(m => `<label class="wz-tile"><input type="checkbox" name="travaux" value="${esc(m.nom)}" data-slug="${m.slug}"><span class="wz-tile-in"><span class="wz-tic">${I[m.icone] || ''}</span><b>${esc(m.nom)}</b><i class="wz-ok">${I_OK}</i></span></label>`).join('')}
+        <label class="wz-tile"><input type="checkbox" name="travaux" value="Autre" data-slug="autre"><span class="wz-tile-in"><span class="wz-tic">${I.doc}</span><b>Autre projet</b><i class="wz-ok">${I_OK}</i></span></label></div>
+      <p class="wz-err" hidden>Choisissez au moins un type de travaux.</p>
     </fieldset>
-    <div class="row">
-      <div class="field"><label for="commune">Commune du chantier</label><input id="commune" name="commune" list="communes" autocomplete="address-level2" required><datalist id="communes">${COMMUNES.map(c => `<option value="${esc(c.nom)}">`).join('')}</datalist></div>
-      <div class="field"><label for="delai">Quand ?</label><select id="delai" name="delai"><option>Dès que possible</option><option>Dans les 3 mois</option><option>Dans l'année</option><option>Je me renseigne</option></select></div>
-    </div>
-    <div class="field"><label for="message">Votre projet</label><textarea id="message" name="message" placeholder="Ex. : mur de clôture de 25 m de long, environ 1,60 m de haut, enduit gratté…" required></textarea></div>
-    <div class="row">
-      <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required></div>
-      <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" required></div>
-    </div>
-    <div class="field"><label for="email">E-mail <small>(facultatif)</small></label><input id="email" name="email" type="email" autocomplete="email"></div>
-    <input class="hp" type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="consent"><input type="checkbox" name="rgpd" required><span>J'accepte que mes informations soient utilisées pour me recontacter au sujet de ma demande. <a href="/confidentialite/">En savoir plus</a></span></label>
+
+    <fieldset class="wz-step" data-step="2">
+      <legend class="wz-t">Où se trouve le chantier, et pour quand ?</legend>
+      <div class="field"><label for="commune">Commune du chantier</label><input id="commune" name="commune" list="communes" autocomplete="address-level2" placeholder="Ex. : Sauve, Sommières, Anduze…" required><datalist id="communes">${COMMUNES.map(c => `<option value="${esc(c.nom)}">`).join('')}</datalist><p class="wz-zone" aria-live="polite"></p></div>
+      <div class="field"><span class="flabel">Quand souhaitez-vous commencer ?</span><div class="wz-pills">${['Dès que possible', 'Dans les 3 mois', "Dans l'année", 'Je me renseigne'].map((d, i) => `<label><input type="radio" name="delai" value="${esc(d)}"${i === 0 ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('')}</div></div>
+      <p class="wz-err" hidden>Indiquez la commune du chantier.</p>
+    </fieldset>
+
+    <fieldset class="wz-step" data-step="3">
+      <legend class="wz-t">Décrivez votre projet en quelques mots</legend>
+      <div class="wz-hints" aria-label="Idées pour commencer"></div>
+      <div class="field"><label for="message">Votre projet</label><textarea id="message" name="message" placeholder="Ex. : mur de clôture de 25 m de long, environ 1,60 m de haut, enduit gratté…" required></textarea></div>
+      <div class="field"><span class="flabel">Des photos ? <small>Facultatif, mais très utile pour chiffrer (4 photos maximum)</small></span>
+        <label class="wz-drop"><input type="file" accept="image/*" multiple><span>${I_CAM}<b>Ajouter des photos</b><small>Glissez-les ici ou cliquez</small></span></label>
+        <div class="wz-thumbs"></div></div>
+      <p class="wz-err" hidden>Décrivez votre projet en une phrase ou deux.</p>
+    </fieldset>
+
+    <fieldset class="wz-step" data-step="4">
+      <legend class="wz-t">Comment vous recontacter ?</legend>
+      <div class="row"><div class="field"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required></div><div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" required></div></div>
+      <div class="field"><label for="email">E-mail <small>(facultatif)</small></label><input id="email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><span class="flabel">Le meilleur moment pour vous appeler</span><div class="wz-pills">${['Peu importe', 'Le matin', 'Le midi', 'En fin de journée'].map((d, i) => `<label><input type="radio" name="rappel" value="${esc(d)}"${i === 0 ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('')}</div></div>
+      <input class="hp" type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" name="rgpd" required><span>J'accepte que mes informations soient utilisées pour me recontacter au sujet de ma demande. <a href="/confidentialite/">En savoir plus</a></span></label>
+      <p class="wz-err" hidden>Indiquez votre nom, votre téléphone et cochez la case.</p>
+    </fieldset>
+
     <div class="form-status" role="status" aria-live="polite"></div>
-    <button class="btn btn-primary" type="submit" style="justify-self:start">Envoyer ma demande</button>
+    <div class="wz-nav"><button class="btn btn-line wz-prev" type="button" hidden>← Retour</button><button class="btn btn-primary wz-next" type="button">Continuer ${I.arrow}</button><button class="btn btn-primary wz-send" type="submit">Envoyer ma demande</button></div>
+
+    <div class="wz-done" hidden><span class="wz-done-ic">${I_OK}</span><h2>Merci<span class="wz-name"></span>, <em>c'est bien reçu.</em></h2><p class="lead">Nous vous rappelons sous 48 h pour convenir d'une visite sur place. Le devis est gratuit et sans engagement.</p><div class="btns"><a class="btn btn-primary" href="/realisations/">Voir nos réalisations</a><a class="btn btn-line" href="tel:${S.telephoneLien}">${I.phone} ${esc(S.telephone)}</a></div></div>
   </form>
-  <div>
-    <div class="contact-card">
-      <h3>Nous joindre directement</h3>
-      <div class="line">${I.phone}<div><b>Téléphone</b><a class="big" href="tel:${S.telephoneLien}">${esc(S.telephone)}</a></div></div>
-      <div class="line"><span class="wa-ic">${I.wa}</span><div><b>WhatsApp</b><a href="${WA}" target="_blank" rel="noopener">Envoyer un message et des photos</a></div></div>
-      <div class="line">${I.mail}<div><b>E-mail</b><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></div></div>
-      <div class="line">${I.pin}<div><b>Basé à</b>${esc(S.adresse.ville)} (${esc(S.adresse.codePostal)}), ${esc(S.adresse.departement)}</div></div>
-      <div class="line">${I.clock}<div><b>Horaires</b>${esc(S.horaires)}</div></div>
-      <div class="line"><span style="width:20px;display:inline-flex;color:#fff">${I.fb}</span><div><b>Facebook</b><a href="${S.facebook}" rel="noopener" target="_blank">Voir les chantiers en cours</a></div></div>
+
+  <aside class="devis-side">
+    <div class="recap" aria-live="polite">
+      <p class="recap-k">Votre demande</p>
+      <dl><div><dt>Travaux</dt><dd data-r="travaux">—</dd></div><div><dt>Commune</dt><dd data-r="commune">—</dd></div><div><dt>Délai</dt><dd data-r="delai">Dès que possible</dd></div><div><dt>Photos</dt><dd data-r="photos">Aucune</dd></div></dl>
     </div>
-    <div style="margin-top:20px">${mapFrame('3.90%2C43.86%2C4.10%2C43.96', 'Carte : Quissac')}</div>
+    <div class="next">
+      <p class="recap-k">Et ensuite ?</p>
+      <ol><li><b>On vous rappelle</b><span>Sous 48 h, au moment qui vous arrange.</span></li><li><b>On vient voir</b><span>Visite gratuite sur place, pour mesurer et comprendre le projet.</span></li><li><b>Vous recevez le devis</b><span>Détaillé, poste par poste, sans engagement.</span></li><li><b>On planifie</b><span>Une date de début, et un seul interlocuteur jusqu'au bout.</span></li></ol>
+    </div>
+    <ul class="assure"><li>${I.doc}Devis gratuit et détaillé</li><li>${I.medal}Artisan, ${esc(S.chiffres && S.chiffres.annees ? S.chiffres.annees : 'plus de 10 ans')} de métier</li><li>${I.pin}${S.rayonKm} km autour de ${esc(S.adresse.ville)}</li><li>${I.clock}${esc(S.horaires)}</li></ul>
+  </aside>
+</div></section>
+
+<section class="section faq-c"><div class="wrap split" style="align-items:start">
+  <div><span class="eyebrow">Questions fréquentes</span><h2>Avant de <em>nous écrire.</em></h2><p class="lead" style="margin-top:20px">Une autre question ? Appelez-nous au <a href="tel:${S.telephoneLien}">${esc(S.telephone)}</a>, ou écrivez-nous sur <a href="${WA}" target="_blank" rel="noopener">WhatsApp</a>.</p></div>
+  <div class="faq">
+    <details><summary>Le devis est-il vraiment gratuit ?</summary><p>Oui. La visite sur place et le devis sont gratuits et sans engagement.</p></details>
+    <details><summary>Faut-il des plans pour demander un devis ?</summary><p>Non. Une description et quelques photos suffisent pour une première approche. Nous venons ensuite voir sur place pour mesurer et chiffrer précisément.</p></details>
+    <details><summary>Venez-vous jusque chez moi ?</summary><p>Nous intervenons dans un rayon de ${S.rayonKm} km autour de ${esc(S.adresse.ville)}, de Nîmes à Alès et de Sommières à Ganges. <a href="/zone-intervention/">Vérifiez votre commune</a>.</p></details>
+    <details><summary>Et pour la plomberie ou l'électricité ?</summary><p>Nous les confions à des artisans qualifiés de notre cercle de partenaires, et nous restons votre seul interlocuteur pour tout le chantier.</p></details>
   </div>
 </div></section>`
 });

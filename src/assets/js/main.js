@@ -226,26 +226,115 @@
   };
   if (zm) { if (window.L) initMap(); else addEventListener('load', initMap); }
 
-  // Formulaire de devis
+  // Demande de devis guidée (4 étapes, récapitulatif en direct, photos compressées, solution de repli WhatsApp / e-mail)
   const form = document.getElementById('devis');
-  if (form) form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const st = form.querySelector('.form-status'), btn = form.querySelector('[type=submit]');
-    st.className = 'form-status'; btn.disabled = true; btn.textContent = 'Envoi…';
-    const data = Object.fromEntries(new FormData(form));
-    data.travaux = [...form.querySelectorAll('input[name=travaux]:checked')].map(i => i.value).join(', ');
-    try {
-      const r = await fetch('/api/devis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error();
-      form.reset();
-      st.textContent = 'Merci ! Votre demande est bien partie. Nous vous rappelons rapidement.';
-      st.classList.add('ok');
-    } catch {
-      st.innerHTML = 'L’envoi n’a pas abouti. Vous pouvez appeler directement ou écrire à <a href="mailto:' + form.dataset.mail + '">' + form.dataset.mail + '</a>.';
-      st.classList.add('err');
-    }
-    btn.disabled = false; btn.textContent = 'Envoyer ma demande';
-  });
+  if (form) {
+    const steps = [...form.querySelectorAll('.wz-step')], prog = [...form.querySelectorAll('.wz-prog li')], bar = form.querySelector('.wz-bar i');
+    const prev = form.querySelector('.wz-prev'), nextB = form.querySelector('.wz-next'), send = form.querySelector('.wz-send');
+    const st = form.querySelector('.form-status'), $ = s => form.querySelector(s);
+    const HINTS = { 'renovation': ['Ouvrir un mur porteur', 'Reprise de plancher', 'Rénovation de voûte'], 'salles-de-bain': ["Douche à l'italienne", 'Pose de faïence', 'Salle de bain complète'], 'toitures-genoises': ['Tuiles à reprendre', 'Génoise abîmée', 'Fuite de toiture'], 'terrasses-exterieurs': ['Terrasse en pierre', 'Escalier extérieur', 'Dalle béton'], 'piscines': ['Piscine neuve', 'Margelles et plage', 'Pool-house'], 'construction-extension': ['Extension de maison', 'Garage', 'Dalle et fondations'], 'murs-clotures': ['Mur de clôture', 'Mur de soutènement', 'Piliers de portail'], 'enduits-facades': ['Enduit à la chaux', 'Enduit monocouche', 'Rejointoiement de pierres'] };
+    let cur = 0; const photos = [];
+    const val = n => (form.elements[n] && form.elements[n].value || '').trim();
+    const travaux = () => [...form.querySelectorAll('input[name=travaux]:checked')];
+    const recap = (k, v) => { const d = document.querySelector(`.recap [data-r="${k}"]`); if (d) { d.textContent = v || '—'; d.classList.toggle('set', !!v); } };
+    const refresh = () => {
+      recap('travaux', travaux().map(i => i.value).join(', '));
+      recap('commune', val('commune'));
+      recap('delai', (form.querySelector('input[name=delai]:checked') || {}).value);
+      recap('photos', photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}` : '');
+    };
+    const go = i => {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, k) => s.classList.toggle('on', k === cur));
+      prog.forEach((p, k) => { p.classList.toggle('on', k === cur); p.classList.toggle('done', k < cur); });
+      bar.style.width = ((cur + 1) / steps.length * 100) + '%';
+      prev.hidden = cur === 0; form.classList.toggle('last', cur === steps.length - 1);
+      if (cur === 2) hints();
+      const top = form.getBoundingClientRect().top + scrollY - 110; if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+      const f = steps[cur].querySelector('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea'); if (f && cur > 0 && matchMedia('(pointer:fine)').matches) setTimeout(() => f.focus({ preventScroll: true }), 350);
+    };
+    const err = (show) => { const e = steps[cur].querySelector('.wz-err'); if (e) e.hidden = !show; };
+    const ok = () => {
+      if (cur === 0) return travaux().length > 0;
+      if (cur === 1) return val('commune').length > 1;
+      if (cur === 2) return val('message').length >= 8;
+      return val('nom') && val('tel').replace(/\D/g, '').length >= 9 && form.elements.rgpd.checked;
+    };
+    nextB.addEventListener('click', () => { if (!ok()) return err(true); err(false); go(cur + 1); });
+    prev.addEventListener('click', () => { err(false); go(cur - 1); });
+    form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && cur < steps.length - 1) { e.preventDefault(); nextB.click(); } });
+    form.addEventListener('change', () => { refresh(); err(false); });
+    form.addEventListener('input', refresh);
+    prog.forEach((p, k) => { p.style.cursor = 'pointer'; p.addEventListener('click', () => { if (k < cur) go(k); }); });
+
+    // Idées de départ selon les travaux choisis
+    const hints = () => {
+      const box = $('.wz-hints'); const list = [...new Set(travaux().flatMap(i => HINTS[i.dataset.slug] || []))].slice(0, 6);
+      box.innerHTML = list.map(h => `<button type="button">${h}</button>`).join('');
+    };
+    $('.wz-hints').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = $('#message'); t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + b.textContent + ' : '; t.focus(); b.remove(); refresh(); });
+
+    // Commune : distance depuis Quissac (base officielle des communes)
+    const zone = $('.wz-zone'); let zt;
+    const B = { lat: +form.dataset.lat, lng: +form.dataset.lng }, R = +form.dataset.r;
+    const km = (la, lo) => { const r = Math.PI / 180, a = Math.sin((la - B.lat) * r / 2) ** 2 + Math.cos(B.lat * r) * Math.cos(la * r) * Math.sin((lo - B.lng) * r / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(a))); };
+    $('#commune').addEventListener('input', () => {
+      clearTimeout(zt); zone.className = 'wz-zone'; zone.textContent = ''; const q = val('commune'); if (q.length < 3) return;
+      zt = setTimeout(async () => {
+        try {
+          const d = await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(q)}&codeRegion=76&fields=nom,centre&boost=population&limit=5`).then(r => r.json());
+          const n = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+          const c = d.find(x => n(x.nom) === n(q)) || (d[0] && n(d[0].nom).startsWith(n(q)) ? d[0] : null); if (!c || !c.centre) return;
+          const k = km(c.centre.coordinates[1], c.centre.coordinates[0]);
+          if (k <= R) { zone.className = 'wz-zone ok'; zone.textContent = `✓ ${c.nom} est dans notre secteur, à environ ${k} km de Quissac.`; }
+          else if (k <= R + 15) { zone.className = 'wz-zone lim'; zone.textContent = `${c.nom} est en limite de notre secteur (${k} km) : envoyez quand même, nous vous dirons si nous pouvons venir.`; }
+          else { zone.className = 'wz-zone out'; zone.textContent = `${c.nom} est à environ ${k} km, au-delà de nos ${R} km. Pour un projet important, appelez-nous.`; }
+        } catch (e) { }
+      }, 350);
+    });
+
+    // Photos : réduites dans le navigateur avant l'envoi (1600 px, JPEG)
+    const drop = $('.wz-drop'), file = drop.querySelector('input'), thumbs = $('.wz-thumbs');
+    const shrink = f => new Promise(res => {
+      const img = new Image(), u = URL.createObjectURL(f);
+      img.onload = () => { const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .8)); };
+      img.onerror = () => { URL.revokeObjectURL(u); res(null); }; img.src = u;
+    });
+    const drawThumbs = () => { thumbs.innerHTML = photos.map((p, i) => `<div class="wz-th"><img src="${p.data}" alt="Photo ${i + 1}"><button type="button" data-i="${i}" aria-label="Retirer la photo ${i + 1}">×</button></div>`).join(''); refresh(); };
+    const addFiles = async fl => { for (const f of [...fl].filter(f => f.type.startsWith('image/')).slice(0, 4 - photos.length)) { const d = await shrink(f); if (d) photos.push({ name: (f.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', data: d }); } drawThumbs(); file.value = ''; };
+    file.addEventListener('change', () => addFiles(file.files));
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+    thumbs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { photos.splice(+b.dataset.i, 1); drawThumbs(); } });
+
+    // Envoi
+    const summary = () => [`Demande de devis via le site`, `Travaux : ${travaux().map(i => i.value).join(', ')}`, `Commune : ${val('commune')}`, `Délai : ${(form.querySelector('input[name=delai]:checked') || {}).value || ''}`, `Projet : ${val('message')}`, `Nom : ${val('nom')}`, `Téléphone : ${val('tel')}`, val('email') ? `E-mail : ${val('email')}` : '', `Rappel : ${(form.querySelector('input[name=rappel]:checked') || {}).value || ''}`].filter(Boolean).join('\n');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!ok()) return err(true);
+      st.className = 'form-status'; send.disabled = true; send.textContent = 'Envoi…';
+      const data = Object.fromEntries(new FormData(form));
+      delete data.travaux; data.travaux = travaux().map(i => i.value).join(', ');
+      data.rgpd = form.elements.rgpd.checked; data.zone = zone.textContent;
+      data.photos = photos.map(p => ({ name: p.name, data: p.data.split(',')[1] }));
+      try {
+        const r = await fetch('/api/devis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw new Error();
+        form.querySelector('.wz-name').textContent = val('nom') ? ' ' + val('nom').split(' ')[0] : '';
+        form.querySelector('.wz-done').hidden = false; form.classList.add('sent');
+        const ds = document.querySelector('.devis-side .recap'); if (ds) ds.querySelector('.recap-k').textContent = 'Demande envoyée ✓';
+        scrollTo({ top: form.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' });
+      } catch {
+        const txt = encodeURIComponent(summary());
+        st.innerHTML = `L’envoi automatique n’a pas abouti. Envoyez votre demande en un clic : <a href="https://wa.me/${form.dataset.wa}?text=${txt}" target="_blank" rel="noopener">par WhatsApp</a>${photos.length ? ' (vous pourrez y joindre vos photos)' : ''}, <a href="mailto:${form.dataset.mail}?subject=${encodeURIComponent('Demande de devis')}&body=${txt}">par e-mail</a>, ou appelez le <a href="tel:${form.dataset.tel}">${form.dataset.telAff}</a>.`;
+        st.classList.add('err');
+      }
+      send.disabled = false; send.textContent = 'Envoyer ma demande';
+    });
+    go(0); refresh();
+  }
 })();
 
 // Agrandissement des photos de chantier, avec navigation dans la galerie du projet
