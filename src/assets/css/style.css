@@ -707,3 +707,11 @@ p{margin:0 0 1em}
   .dd .dd-groups a{white-space:normal}.dd-groups a span{display:none}
   .dd-contact{display:none}
 }
+
+/* Accueil : logo agrandi en haut de page, revient à sa taille normale au défilement */
+.brand img{transition:height .3s ease}
+.site-header.over:not(.scrolled) .brand img{height:74px}
+@media (min-width:1181px){.site-header.over:not(.scrolled) .nav{gap:20px}}
+@media (min-width:1181px) and (max-width:1500px){.site-header.over:not(.scrolled) .nav .tel{display:none}}
+@media (max-width:1180px){.site-header.over:not(.scrolled):not(.menu) .brand img{height:60px}}
+@media (max-width:520px){.site-header.over:not(.scrolled):not(.menu) .brand img{height:54px}}

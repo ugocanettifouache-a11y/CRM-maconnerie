@@ -59,7 +59,7 @@
   document.querySelectorAll('.dd a[href*="#"]').forEach(a => a.addEventListener('click', () => { setOpen(null); if (t && nav && nav.classList.contains('open')) t.click(); }));
 
   // En-tête transparent sur le héros de l'accueil : devient blanc au défilement ou à l'ouverture d'un menu
-  function solid() { if (head && head.classList.contains('over')) head.classList.toggle('solid', scrollY > 40 || head.classList.contains('menu') || head.classList.contains('hov')); }
+  function solid() { if (head && head.classList.contains('over')) { head.classList.toggle('scrolled', scrollY > 40); head.classList.toggle('solid', scrollY > 40 || head.classList.contains('menu') || head.classList.contains('hov')); } }
   addEventListener('scroll', solid, { passive: true }); solid();
 
   // Héros : photos de chantier en fondu enchaîné
