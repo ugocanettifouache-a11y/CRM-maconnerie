@@ -112,11 +112,11 @@ function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.
     dd('/realisations/', 'Réalisations', 'dd-reals',
       `<div class="dd-split"><ul class="dd-cats">${REAL_METIERS.map(([s, n]) => `<li><a href="/realisations/#f-${s}">${esc(M[s].nom)}${I.arrow}</a></li>`).join('')}</ul>
       ${last ? `<a class="dd-feat" href="/realisations/#f-${last.metier}"><span class="dd-feat-ph"><img src="${last.image.startsWith('/assets/photos/') ? last.image.replace('.jpg', '-800.jpg') : last.image}" alt="" loading="lazy" width="240" height="180"></span><small>Dernier chantier</small><b>${esc(last.titre)}</b></a>` : ''}</div>`,
-      `${more('/realisations/', 'Toutes nos réalisations')}<a class="dd-sec" href="/#avant-apres">Avant / après</a>`),
-    dd('/journal-de-chantier/', 'Journal', 'dd-journal',
-      `${POSTS[0] ? `<a class="dd-post" href="/journal-de-chantier/">${POSTS[0].images && POSTS[0].images[0] ? `<img src="${POSTS[0].images[0].startsWith('/assets/photos/') ? POSTS[0].images[0].replace('.jpg', '-800.jpg') : POSTS[0].images[0]}" alt="" loading="lazy" width="96" height="72">` : ''}<span><small>Dernière publication · ${frDate(POSTS[0].date)}</small>${esc(POSTS[0].texte.length > 80 ? POSTS[0].texte.slice(0, 78).replace(/\s+\S*$/, '') + '…' : POSTS[0].texte)}</span></a>` : ''}
-      <p class="dd-h">Conseils travaux</p><ul class="dd-links">${ARTICLES.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(a => `<li><a href="/conseils/${a.slug}/">${esc(a.titre)}</a></li>`).join('')}</ul>`,
-      `${more('/journal-de-chantier/', 'Voir le journal')}${more('/conseils/', 'Tous les conseils')}`),
+      `${more('/realisations/', 'Toutes nos réalisations')}<a class="dd-sec" href="/realisations/#en-direct">En direct du chantier</a>`),
+    dd('/conseils/', 'Conseils', 'dd-conseils',
+      `<p class="dd-zt">Nos conseils <em>avant de vous lancer.</em></p>
+      <div class="dd-arts">${ARTICLES.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map(a => `<a class="dd-art" href="/conseils/${a.slug}/"><img src="${a.image.startsWith('/assets/photos/') ? a.image.replace('.jpg', '-800.jpg') : a.image}" alt="" loading="lazy" width="96" height="72"><span><b>${esc(a.titre)}</b><small>${esc(M[a.metier] ? M[a.metier].nom : 'Conseil travaux')}</small></span></a>`).join('')}</div>`,
+      `${more('/conseils/', 'Tous nos conseils')}<a class="dd-sec" href="/contact/">Une question ? Écrivez-nous</a>`),
     dd('/zone-intervention/', 'Secteur', 'dd-zone',
       `<p class="dd-zt">${S.rayonKm} km autour de Quissac, <em>du Vidourle aux Cévennes.</em></p>
       <div class="dd-towns">${ZONE_TILES.map(c => `<a class="dd-town" href="/zone-intervention/${c.slug}/"><img src="${c.photo.src.replace('.jpg', '-600.jpg')}" alt="" loading="lazy" width="300" height="225"><span>${esc(c.nom)}</span></a>`).join('')}</div>
@@ -413,7 +413,7 @@ ${avisBloc()}
 
 ${posts().length >= 3 ? `<section class="section paper">
   <div class="wrap">
-    <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Notre journal de chantier.</h2></div><a class="link" href="/journal-de-chantier/">Tout le journal \${I.arrow}</a><p class="lead">Chaque chantier publié sur notre page Facebook arrive ici automatiquement.</p></div>
+    <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="link" href="/realisations/#en-direct">Tout voir \${I.arrow}</a><p class="lead">Chaque chantier publié sur notre page Facebook arrive ici automatiquement.</p></div>
     <div class="journal">\${posts().slice(0, 3).map(postCard).join('')}</div>
   </div>
 </section>` : ''}
@@ -481,23 +481,13 @@ add('/realisations/', {
   desc: 'Murs, façades, terrasses, toitures, rénovations et extensions réalisés par CRM Maçonnerie autour de Quissac. Photos avant / après.',
   schema: [crumbsLd([['Accueil', '/'], ['Réalisations', '/realisations/']])],
   body: pageHero({ kicker: 'Réalisations', h1: 'Nos chantiers, <em>en images.</em>', lead: 'Une sélection de nos chantiers dans le Gard. Faites glisser le curseur pour comparer avant et après.', crumbItems: [['Accueil', '/'], ['Réalisations', '/realisations/']], btns: false })
-    + `<section class="section"><div class="wrap">${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map(r => realCard(r)).join('')}</div></div></section>` + cta()
+    + `<section class="section"><div class="wrap">${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map(r => realCard(r)).join('')}</div></div></section>`
+    + (posts().length ? `<section class="section paper" id="en-direct"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
+  <div class="journal">${posts().slice(0, 6).map(postCard).join('')}</div>
+</div></section>` : '') + cta()
 });
 
-// ---------- Journal ----------
-const jp = posts();
-add('/journal-de-chantier/', {
-  title: 'Journal de chantier — les travaux en cours | CRM Maçonnerie',
-  desc: 'Suivez les chantiers de CRM Maçonnerie Générale au fil des jours : murs, façades, terrasses et rénovations en cours dans le Gard.',
-  schema: [crumbsLd([['Accueil', '/'], ['Journal de chantier', '/journal-de-chantier/']])],
-  body: pageHero({ kicker: 'Journal de chantier', h1: 'Les chantiers, <em>au jour le jour.</em>', lead: 'Les publications de notre page Facebook, rassemblées ici automatiquement et classées par métier.', crumbItems: [['Accueil', '/'], ['Journal de chantier', '/journal-de-chantier/']], btns: false })
-    + `<section class="section paper"><div class="wrap">
-  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">${filters('journal', METIERS.map(m => m.slug).filter(s => jp.some(p => (p.metiers || []).includes(s))))}
-  <a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank" style="margin-bottom:40px"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
-  <div class="journal" id="journal">${jp.map(postCard).join('')}</div>
-  ${JOURNAL.derniereSynchro ? `<p class="muted" style="font-size:.88rem;margin-top:28px">Dernière mise à jour : ${frDate(JOURNAL.derniereSynchro.slice(0, 10))}</p>` : ''}
-</div></section>` + cta()
-});
 
 // ---------- Secteur ----------
 add('/zone-intervention/', {
@@ -745,5 +735,6 @@ for (const p of pages) {
 const indexed = pages.filter(p => !p.noindex && !p.path.endsWith('.html'));
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map(p => `  <url><loc>${S.url}${p.path}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), INDEX ? `User-agent: *\nAllow: /\n\nSitemap: ${S.url}/sitemap.xml\n` : `User-agent: *\nAllow: /\n`);
+writeFileSync(join(OUT, '_redirects'), '/journal-de-chantier/ /realisations/#en-direct 301\n/journal-de-chantier /realisations/#en-direct 301\n');
 writeFileSync(join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: SAMEORIGIN\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=86400\n`);
 console.log(`✓ ${pages.length} pages générées dans dist/ (${indexed.length} dans le sitemap) — indexation ${INDEX ? 'ACTIVÉE' : 'bloquée (INDEXATION≠on)'}`);
