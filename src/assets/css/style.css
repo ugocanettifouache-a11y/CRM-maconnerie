@@ -833,3 +833,5 @@ p{margin:0 0 1em}
 @media (max-width:1000px){.devis-grid{grid-template-columns:1fr}.devis-side{position:static}.recap{display:none}}
 @media (max-width:640px){.wz-tiles{grid-template-columns:1fr 1fr}.wz-prog li{font-size:0;gap:0;justify-content:center}.wz-prog li span{font-size:.78rem}.wz-tile-in{min-height:96px;padding:13px}}
 .wz [hidden]{display:none!important}
+.dd .dd-cats a svg{width:15px;height:15px;color:var(--bdx);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}
+.dd .dd-cats a:hover svg{opacity:1;transform:none}

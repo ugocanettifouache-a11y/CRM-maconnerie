@@ -108,9 +108,9 @@ function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.
       `<div class="dd-grid">${METIERS.map(m => `<a class="dd-item" href="/metiers/${m.slug}/"><span class="dd-ic">${I[m.icone] || ''}</span><span><b>${esc(m.nom)}${m.slug === 'piscines' ? ' <em>Passion</em>' : ''}</b><small>${esc(MENU_DESC[m.slug] || '')}</small></span></a>`).join('')}</div>`,
       `${more('/metiers/', 'Tous nos savoir-faire')}${ddTel}`),
     dd('/realisations/', 'Réalisations', 'dd-reals',
-      `<div class="dd-split"><ul class="dd-cats">${REAL_METIERS.map(([s, n]) => `<li><a href="/realisations/#f-${s}">${esc(M[s].nom)}<span>${n}</span></a></li>`).join('')}</ul>
+      `<div class="dd-split"><ul class="dd-cats">${REAL_METIERS.map(([s, n]) => `<li><a href="/realisations/#f-${s}">${esc(M[s].nom)}${I.arrow}</a></li>`).join('')}</ul>
       ${last ? `<a class="dd-feat" href="/realisations/#f-${last.metier}"><span class="dd-feat-ph"><img src="${last.image.startsWith('/assets/photos/') ? last.image.replace('.jpg', '-800.jpg') : last.image}" alt="" loading="lazy" width="240" height="180"></span><small>Dernier chantier</small><b>${esc(last.titre)}</b></a>` : ''}</div>`,
-      `${more('/realisations/', `Voir les ${SHOWN.length} chantiers`)}<a class="dd-sec" href="/#avant-apres">Avant / après</a>`),
+      `${more('/realisations/', 'Toutes nos réalisations')}<a class="dd-sec" href="/#avant-apres">Avant / après</a>`),
     dd('/journal-de-chantier/', 'Journal', 'dd-journal',
       `${POSTS[0] ? `<a class="dd-post" href="/journal-de-chantier/">${POSTS[0].images && POSTS[0].images[0] ? `<img src="${POSTS[0].images[0].startsWith('/assets/photos/') ? POSTS[0].images[0].replace('.jpg', '-800.jpg') : POSTS[0].images[0]}" alt="" loading="lazy" width="96" height="72">` : ''}<span><small>Dernière publication · ${frDate(POSTS[0].date)}</small>${esc(POSTS[0].texte.length > 80 ? POSTS[0].texte.slice(0, 78).replace(/\s+\S*$/, '') + '…' : POSTS[0].texte)}</span></a>` : ''}
       <p class="dd-h">Conseils travaux</p><ul class="dd-links">${ARTICLES.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(a => `<li><a href="/conseils/${a.slug}/">${esc(a.titre)}</a></li>`).join('')}</ul>`,
