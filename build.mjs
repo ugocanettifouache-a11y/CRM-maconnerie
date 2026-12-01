@@ -346,7 +346,7 @@ add('/', {
     <div class="txt reveal">
       <p>CRM Maçonnerie Générale a été fondée à ${esc(S.adresse.ville)} par Cyril Rives. Notre métier, nous le prenons au sens large : couler un plancher béton, remplacer une poutre de sept mètres, refaire une toiture après un incendie, puis poser une faïence en chevrons au millimètre.</p>
       <p>CRM est une entreprise artisanale à taille humaine, forte de plus de dix ans de métier. Pas de commercial ni d'intermédiaire : celui qui vous répond au téléphone est celui qui vient voir, qui chiffre et qui réalise vos travaux. Pour ce qui n'est pas de la maçonnerie, nous nous appuyons sur notre cercle d'artisans partenaires. Et nous montrons notre travail : la plupart de nos chantiers sont filmés et publiés, étape par étape.</p>
-      <div class="sig">Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></div>
+      <div class="sig"><img src="/assets/img/cyril-avatar.jpg" alt="Cyril Rives" width="96" height="96" loading="lazy"><span>Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></span></div>
       <a class="link" href="/a-propos/">Qui sommes-nous ${I.arrow}</a>
     </div>
   </div>
@@ -557,14 +557,15 @@ add('/a-propos/', {
   schema: [crumbsLd([['Accueil', '/'], ['Qui sommes-nous', '/a-propos/']]), { '@context': 'https://schema.org', '@type': 'Person', name: S.dirigeant, jobTitle: 'Artisan maçon', worksFor: { '@id': S.url + '/#entreprise' }, workLocation: { '@type': 'Place', name: `${S.adresse.ville}, ${S.adresse.departement}` } }],
   body: pageHero({ kicker: 'Qui sommes-nous', h1: 'Une entreprise d’artisan, <em>à Quissac.</em>', lead: 'Nous préférons montrer notre travail plutôt que d’en parler. Alors nous vous le montrons.', crumbItems: [['Accueil', '/'], ['Qui sommes-nous', '/a-propos/']], img: '/assets/photos/mas-pierre.jpg', cap: ['Façade de mas en pierre', 'Rejointoiement à l\u2019ancienne'] }) + `
 <section class="section"><div class="wrap intro">
-  <div class="reveal"><span class="eyebrow">Notre métier</span><h2>Une maçonnerie complète.</h2></div>
+  <div class="reveal"><span class="eyebrow">Notre métier</span><h2>Une maçonnerie complète.</h2>
+    <figure class="portrait"><img src="/assets/img/cyril.jpg" alt="Cyril Rives, fondateur de CRM Maçonnerie Générale" width="700" height="788" loading="lazy"><figcaption><b>Cyril Rives</b>Fondateur, artisan maçon à ${esc(S.adresse.ville)}</figcaption></figure></div>
   <div class="txt reveal">
     <p>CRM Maçonnerie Générale a été fondée à ${esc(S.adresse.ville)} par Cyril Rives. Notre terrain, c'est la maçonnerie au sens large : couler un plancher béton, remplacer une poutre de sept mètres, refaire une toiture après un incendie, puis poser une faïence en chevrons au millimètre.</p>
     <p>Cette polyvalence, construite en plus de dix ans de métier, est rare. C'est ce qui fait la différence pour vous : un seul interlocuteur pour tout le chantier, et une entreprise qui garde la main sur le résultat, du gros œuvre aux finitions.</p>
     <p>CRM est une entreprise artisanale à taille humaine, inscrite à la Chambre de métiers et de l'artisanat. Celui qui vous répond au téléphone est celui qui réalise vos travaux. Pour la plomberie, l'électricité ou la menuiserie, nous travaillons avec un cercle d'artisans qualifiés que nous connaissons bien, et nous restons votre seul interlocuteur.</p>
     <p>Et il y a la piscine : le chantier que nous préférons. Dessiner un bassin pour un terrain, le construire, puis le voir se remplir, c'est ce qui nous plaît le plus dans ce métier. <a href="/metiers/piscines/">Voir nos piscines</a>.</p>
     <p class="notice">À compléter avec Cyril : son parcours, ses débuts dans le métier, l'année de création de CRM, ce qu'il préfère dans son travail. Quelques phrases dans ses mots suffisent.</p>
-    <div class="sig">Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></div>
+    <div class="sig"><img src="/assets/img/cyril-avatar.jpg" alt="Cyril Rives" width="96" height="96" loading="lazy"><span>Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></span></div>
   </div>
 </div></section>
 
