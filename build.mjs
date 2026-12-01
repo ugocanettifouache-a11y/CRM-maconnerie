@@ -89,6 +89,8 @@ const zoneMap = () => `<link rel="stylesheet" href="/assets/vendor/leaflet/leafl
 <script src="/assets/vendor/leaflet/leaflet.js" defer></script>`;
 
 // ---------- Données des mégamenus ----------
+const ZONE_TILES = ['macon-quissac', 'macon-sauve', 'macon-sommieres', 'macon-anduze', 'macon-saint-hippolyte-du-fort', 'macon-ales', 'macon-nimes', 'macon-ganges'].map(s => COMMUNES.find(c => c.slug === s)).filter(c => c && c.photo);
+const ZONE_ALSO = COMMUNES.filter(c => !ZONE_TILES.includes(c));
 const MENU_DESC = { 'renovation': 'Ouvertures, poutres, planchers, voûtes', 'salles-de-bain': "Douche à l'italienne, faïence, carrelage", 'toitures-genoises': 'Tuiles, charpente, génoises', 'terrasses-exterieurs': 'Pierre, carrelage, béton, escaliers', 'piscines': 'Bassins maçonnés, margelles, plages', 'construction-extension': 'Extensions, garages, dalles', 'murs-clotures': 'Clôtures, soutènements, piliers', 'enduits-facades': 'Chaux, monocouche, rejointoiement' };
 const MENU_PH = { 'renovation': 'voute-pierre-2', 'salles-de-bain': 'sdb-verte', 'toitures-genoises': 'toiture-apres', 'terrasses-exterieurs': 'opus-escaliers-maison', 'piscines': 'piscine-travertin-2', 'construction-extension': 'bassin', 'murs-clotures': 'murs-rue', 'enduits-facades': 'mas-pierre-2' };
 const REAL_METIERS = METIERS.map(m => [m.slug, SHOWN.filter(r => r.metier === m.slug).length]).filter(([, n]) => n);
@@ -116,9 +118,10 @@ function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.
       <p class="dd-h">Conseils travaux</p><ul class="dd-links">${ARTICLES.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(a => `<li><a href="/conseils/${a.slug}/">${esc(a.titre)}</a></li>`).join('')}</ul>`,
       `${more('/journal-de-chantier/', 'Voir le journal')}${more('/conseils/', 'Tous les conseils')}`),
     dd('/zone-intervention/', 'Secteur', 'dd-zone',
-      `${zoneCheck('zc-menu', `Votre commune est-elle dans nos ${S.rayonKm} km ?`)}
-      <div class="dd-groups">${GROUPES.map(({ g, list }) => `<div><p class="dd-h">${g}</p>${list.map(c => `<a href="/zone-intervention/${c.slug}/">${esc(c.nom)}<span>${c.slug === 'macon-quissac' ? 'base' : `${c.km} km`}</span></a>`).join('')}</div>`).join('')}</div>`,
-      `${more('/zone-intervention/', 'Voir la carte du secteur')}<span class="dd-note">${S.rayonKm} km autour de Quissac</span>`),
+      `<p class="dd-zt">${S.rayonKm} km autour de Quissac, <em>du Vidourle aux Cévennes.</em></p>
+      <div class="dd-towns">${ZONE_TILES.map(c => `<a class="dd-town" href="/zone-intervention/${c.slug}/"><img src="${c.photo.src.replace('.jpg', '-600.jpg')}" alt="" loading="lazy" width="300" height="225"><span>${esc(c.nom)}</span></a>`).join('')}</div>
+      <p class="dd-also"><span>Et aussi</span>${ZONE_ALSO.map(c => `<a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a>`).join('')}</p>`,
+      `${zoneCheck('zc-menu', 'Vérifier ma commune')}${more('/zone-intervention/', 'Voir la carte')}`),
     dd('/a-propos/', 'Qui sommes-nous', 'dd-about',
       `<div class="dd-split"><ul class="dd-links">
         <li><a href="/a-propos/">Notre histoire</a></li><li><a href="/#methode">Notre méthode</a></li><li><a href="/metiers/#cercle">Notre cercle d'artisans</a></li><li><a href="/metiers/piscines/">Notre passion : la piscine</a></li><li><a href="/contact/">Nous contacter</a></li>${AVIS_URL ? `<li><a href="${AVIS_URL}" rel="noopener" target="_blank">Nos avis Google</a></li>` : ''}</ul>

@@ -619,7 +619,7 @@ p{margin:0 0 1em}
   .has-sub.open>.dd{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .18s ease,visibility 0s}
   .has-sub.open>.dd-top::after{width:100%}
 }
-.dd-metiers{width:660px}.dd-reals{width:600px}.dd-journal{width:460px}.dd-zone{width:540px}.dd-about{width:520px}
+.dd-metiers{width:660px}.dd-reals{width:600px}.dd-journal{width:460px}.dd-zone{width:700px}.dd-about{width:520px}
 .dd-body{padding:20px 22px}
 .dd-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;background:var(--paper);border-top:1px solid var(--line)}
 .dd a{text-decoration:none;color:var(--ink)}
@@ -664,8 +664,6 @@ p{margin:0 0 1em}
 .dd .dd-links li:last-child a{border-bottom:0}
 .dd .dd-links a:hover{color:var(--bdx)}
 /* Secteur */
-.dd-zone .zcheck{margin-bottom:18px}
-.dd-zone .zcheck label{font-size:.88rem}
 .dd-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
 .dd .dd-groups a{display:flex;justify-content:space-between;gap:6px;padding:4px 0;font-size:.86rem;font-weight:600;white-space:nowrap}
 .dd-groups a span{font-size:.72rem;font-weight:600;color:var(--mute)}
@@ -835,3 +833,37 @@ p{margin:0 0 1em}
 .wz [hidden]{display:none!important}
 .dd .dd-cats a svg{width:15px;height:15px;color:var(--bdx);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}
 .dd .dd-cats a:hover svg{opacity:1;transform:none}
+
+/* Menu Secteur : villages en photos */
+.dd-zt{margin:0 0 14px;font:500 1.25rem/1.2 var(--serif)}
+.dd-zt em{color:var(--bdx)}
+.dd-towns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dd .dd-town{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--paper)}
+.dd-town img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .3s;filter:brightness(.9)}
+.dd-town span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(0deg,rgba(11,11,12,.82),transparent);color:#fff;font:500 .98rem/1.15 var(--serif)}
+.dd-town::after{content:"";position:absolute;inset:0;border:2px solid var(--bdx);opacity:0;transition:opacity .2s}
+.dd .dd-town:hover img{transform:scale(1.07);filter:none}
+.dd .dd-town:hover::after{opacity:1}
+.dd-also{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:.88rem}
+.dd-also span{font:700 .68rem/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.dd .dd-also a{font-weight:600;border-bottom:1px solid var(--line)}
+.dd .dd-also a:hover{color:var(--bdx);border-color:var(--bdx)}
+.dd-zone .dd-foot{align-items:center}
+.dd-zone .zcheck{flex:1;max-width:440px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px}
+.dd-zone .zcheck label{margin:0;font-size:.82rem;font-weight:700;white-space:nowrap}
+.dd-zone .zc-field input{padding:8px 10px;font-size:.88rem}
+.dd-zone .zc-field button{width:38px}
+.dd-zone .zc-res{grid-column:1/-1;margin-top:8px;font-size:.84rem}
+.dd-zone .zc-sugg{grid-column:2;top:100%}
+@media (max-width:1180px){
+  .dd-zt,.dd-town img{display:none}
+  .dd-towns{display:flex;flex-wrap:wrap;gap:6px}
+  .dd .dd-town{aspect-ratio:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .dd-town span{position:static;padding:0;background:none;color:var(--ink);font:600 .88rem/1.3 var(--sans)}
+  .dd-town::after{display:none}
+  .dd-also span{display:none}
+  .dd-also{gap:6px;margin-top:6px}
+  .dd .dd-also a{border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .dd-zone .zcheck{grid-template-columns:1fr;max-width:none;width:100%}
+  .dd-zone .zcheck label{margin-bottom:6px;white-space:normal}
+}
