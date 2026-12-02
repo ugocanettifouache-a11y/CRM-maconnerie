@@ -1,5 +1,5 @@
 // Générateur du site CRM Maçonnerie — aucune dépendance. Usage : node build.mjs
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const ROOT = new URL('.', import.meta.url).pathname;
@@ -65,15 +65,22 @@ function photoFor(slug, i = 0) {
   const pick = list[i % (list.length || 1)];
   return pick ? pick.src : placeholder(slug);
 }
-const HERO = S.heroImage || photoFor(null, 0) || placeholder('terrasses-exterieurs');
 
 // ---------- Gabarit ----------
-const withSrcset = html => html.replace(/<img src="\/assets\/photos\/([a-z0-9-]+)\.jpg"/g, (m, n) => `<img src="/assets/photos/${n}.jpg" srcset="/assets/photos/${n}-800.jpg 800w, /assets/photos/${n}.jpg 1600w" sizes="(max-width: 900px) 100vw, 50vw"`);
+// Images : la version WebP (créée par scripts/webp.py) remplace le JPEG partout où elle existe
+const WEBP = new Set(['photos', 'hero', 'villes', 'realisations', 'img'].flatMap(d => readdirSync(join(ROOT, 'src/assets', d)).filter(f => f.endsWith('.webp')).map(f => `/assets/${d}/${f}`)));
+const webp = html => html.replace(/\/assets\/(photos|hero|villes|realisations|img)\/([\w.-]+?)\.(jpe?g|png)\b/gi, (m, d, n) => WEBP.has(`/assets/${d}/${n}.webp`) ? `/assets/${d}/${n}.webp` : m);
+const PHOTO_FILES = new Set(readdirSync(join(ROOT, 'src/assets/photos')));
+// Photo de chantier avec ses deux tailles et une largeur d'affichage précise
+const photoSet = p => { const b = p.replace(/\.jpg$/, ''), n = b.split('/').pop(); return `${WEBP.has(b + '-400.webp') ? `${b}-400.webp 400w, ` : ''}${PHOTO_FILES.has(n + '-800.jpg') ? `${b}-800.jpg 800w, ` : ''}${p} 1600w`; };
+const pimg = (p, sizes, attrs = '') => /^\/assets\/photos\/[\w-]+\.jpg$/.test(p) ? `<img srcset="${photoSet(p)}" sizes="${sizes}" src="${p}" ${attrs}>` : `<img src="${p}" ${attrs}>`;
+const withSrcset = html => html.replace(/<img src="\/assets\/photos\/([a-z0-9-]+)\.jpg"/g, (m, n) => `<img src="/assets/photos/${n}.jpg" srcset="${photoSet(`/assets/photos/${n}.jpg`)}" sizes="(max-width: 900px) 100vw, 50vw"`);
 // ---------- Secteur : groupes, distances, vérificateur de commune, carte ----------
 const BASE = { lat: S.adresse.lat, lng: S.adresse.lng };
 const kmFrom = (lat, lng) => { const R = 6371, r = Math.PI / 180, dLa = (lat - BASE.lat) * r, dLo = (lng - BASE.lng) * r;
   const a = Math.sin(dLa / 2) ** 2 + Math.cos(BASE.lat * r) * Math.cos(lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); };
 COMMUNES.forEach(c => { c.km = Math.max(1, Math.round(kmFrom(c.lat, c.lng))); });
+const dist = (a, b) => { const R = 6371, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const GROUPES = ['Autour de Quissac', 'Vers les Cévennes', 'Vers Alès', 'Vers Nîmes']
   .map(g => ({ g, list: COMMUNES.filter(c => c.groupe === g).sort((a, b) => a.km - b.km) })).filter(x => x.list.length);
 const ZPAGES = JSON.stringify(Object.fromEntries(COMMUNES.map(c => [c.nom, `/zone-intervention/${c.slug}/`])));
@@ -97,7 +104,7 @@ const REAL_METIERS = METIERS.map(m => [m.slug, SHOWN.filter(r => r.metier === m.
 const MENU_REALS = ['piscine-beton', 'voute-pierre', 'toiture-sinistre'].map(id => SHOWN.find(r => r.id === id)).filter(r => r && r.image && r.image.startsWith('/assets/photos/'));
 const POSTS = (JOURNAL.posts || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.jpg', noindex = false, overlay = false }) {
+function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.jpg', noindex = false, overlay = false, preload = '' }) {
   body = withSrcset(body);
   const url = S.url + path;
   const cur = h => (path === h || (h !== '/' && path.startsWith(h))) ? ' aria-current="page"' : '';
@@ -129,7 +136,7 @@ function layout({ path, title, desc, body, schema = [], image = '/assets/img/og.
       `<span class="dd-note">Artisan maçon à Quissac depuis plus de 10 ans</span>`),
   ].join('');
   const ld = [localBusiness(), ...schema].map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('');
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -147,7 +154,7 @@ ${(noindex || !INDEX) ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=${V.css}">
+${preload}<link rel="stylesheet" href="/assets/css/style.css?v=${V.css}">
 ${ld}
 </head>
 <body>
@@ -176,6 +183,9 @@ ${footer()}
 <script src="/assets/js/main.js?v=${V.js}" defer></script>
 </body>
 </html>`;
+  // Le JPEG reste dans <head> (aperçus Facebook, Google) ; la page elle-même charge le WebP
+  const cut = html.indexOf('<body>');
+  return html.slice(0, cut) + webp(html.slice(cut));
 }
 
 function footer() {
@@ -187,9 +197,9 @@ function footer() {
         <p style="max-width:32ch">${esc(S.slogan)}<br>Maçonnerie générale à ${esc(S.adresse.ville)} et dans le Gard.</p>
         <p><a href="${S.facebook}" rel="noopener" target="_blank" style="display:inline-flex;gap:10px;align-items:center"><span style="width:18px;display:inline-flex">${I.fb}</span>Nos chantiers sur Facebook</a></p>
       </div>
-      <div><h4>Métiers</h4><ul>${METIERS.map(m => `<li><a href="/metiers/${m.slug}/">${esc(m.nom)}</a></li>`).join('')}</ul></div>
-      <div><h4>Secteur</h4><ul>${COMMUNES.slice(0, 8).map(c => `<li><a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a></li>`).join('')}<li><a href="/zone-intervention/">Toute notre zone →</a></li></ul></div>
-      <div><h4>Contact</h4><ul>
+      <div><h2 class="fh">Métiers</h2><ul>${METIERS.map(m => `<li><a href="/metiers/${m.slug}/">${esc(m.nom)}</a></li>`).join('')}</ul></div>
+      <div><h2 class="fh">Secteur</h2><ul>${COMMUNES.slice(0, 8).map(c => `<li><a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a></li>`).join('')}<li><a href="/zone-intervention/">Toute notre zone →</a></li></ul></div>
+      <div><h2 class="fh">Contact</h2><ul>
         <li><a href="tel:${S.telephoneLien}" style="font:500 1.3rem var(--serif);color:#fff">${esc(S.telephone)}</a></li>
         <li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>
         <li>${esc(S.adresse.ville)} (${esc(S.adresse.codePostal)}), ${esc(S.adresse.departement)}</li>
@@ -238,7 +248,7 @@ const cta = (titre = 'Parlons de votre <em>projet.</em>', texte = 'La visite et 
   <div class="side reveal"><a class="tel-big" href="tel:${S.telephoneLien}">${esc(S.telephone)}</a><div class="btns"><a class="btn btn-primary" href="/contact/">Demander un devis ${I.arrow}</a></div></div>
 </div></section>`;
 
-const indexList = list => `<div class="index">${list.map(m => `<a href="/metiers/${m.slug}/" class="reveal"><h3>${esc(m.nom)}</h3><p>${esc(m.accroche)}</p><span class="go">${I.arrow}</span></a>`).join('')}</div>`;
+const mCards = (list, more = false) => `<div class="mcards${more ? ' mini' : ''}">${list.map(m => `<a class="mcard reveal" href="/metiers/${m.slug}/"><span class="mcard-ph">${pimg(`/assets/photos/${MENU_PH[m.slug] || 'mas-pierre'}.jpg`, '(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw', 'alt="" loading="lazy" width="600" height="450"')}${m.slug === 'piscines' ? '<em class="mcard-b">Notre passion</em>' : ''}</span><span class="mcard-t"><span class="mcard-ic">${I[m.icone] || ''}</span><b>${esc(m.nom)}</b><small>${esc(m.accroche)}</small><span class="mcard-go">Découvrir ${I.arrow}</span></span></a>`).join('')}${more ? `<a class="mcard mcard-all reveal" href="/metiers/"><span class="mcard-t"><b>Tous nos <em>savoir-faire.</em></b><small>${METIERS.length} métiers, du gros œuvre aux finitions.</small><span class="mcard-go">Voir tout ${I.arrow}</span></span></a>` : ''}</div>`;
 const exBadge = o => o.exemple ? '<span class="badge ex">Exemple</span>' : '';
 const realCard = (r, size = '') => {
   const img = (src, alt) => `<img src="${src}" alt="${esc(alt)}" loading="lazy" width="800" height="600">`;
@@ -254,12 +264,10 @@ const postCard = p => `<article class="post reveal" data-m="${(p.metiers || []).
   <div class="body"><div class="date">${I.fb} ${frDate(p.date)}</div><p class="txt">${esc(p.texte).replace(/\n/g, '<br>')}</p>
   <div class="tags">${(p.metiers || []).map(s => M[s] ? `<a href="/metiers/${s}/">${esc(M[s].nom)}</a>` : '').join('')}${p.lien ? `<a href="${esc(p.lien)}" rel="noopener" target="_blank" style="color:var(--mute)">Voir sur Facebook ↗</a>` : ''}</div></div></article>`;
 const filters = (id, slugs) => `<div class="filters" data-filters="${id}" role="group" aria-label="Filtrer par métier"><button data-f="all" aria-pressed="true">Tout voir</button>${slugs.map(s => `<button data-f="${s}" aria-pressed="false">${esc(M[s].nom)}</button>`).join('')}</div>`;
-const towns = () => `<ul class="towns">${COMMUNES.map(c => `<li><a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a></li>`).join('')}</ul>`;
 const house = (src, alt, cap) => `<figure class="fig"><img src="${src}" alt="${esc(alt)}" width="800" height="920" loading="lazy">${cap ? `<figcaption class="ph-cap"><b>${esc(cap[0])}</b>${esc(cap[1])}</figcaption>` : ''}</figure>`;
 const realPhoto = (slug, i = 0) => { const p = photoFor(slug, i); return p.includes('placeholder') ? null : p; };
 
 const posts = () => [...JOURNAL.posts].sort((a, b) => b.date.localeCompare(a.date));
-const mapFrame = (bbox, title) => `<div class="map"><iframe title="${esc(title)}" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&amp;layer=mapnik&amp;marker=${S.adresse.lat}%2C${S.adresse.lng}"></iframe></div>`;
 const trust = `<div class="trust"><span>${I.medal}Plus de 10 ans de métier</span><span>${I.doc}Artisan · Chambre de métiers</span><span>${I.shield}Assurance décennale</span><span>${I.pin}Devis gratuit, ${S.rayonKm} km autour de ${esc(S.adresse.ville)}</span></div>`;
 function add(path, opts) { pages.push({ path, ...opts }); }
 
@@ -303,28 +311,34 @@ const villageWall = () => {
 
 // ---------- Accueil ----------
 const STORIES = ['voute-pierre', 'mas-pierre', 'bassin-saint-nazaire'].map(id => REAL.find(r => r.id === id)).filter(Boolean);
-const story = (r, i) => `<article class="story${i % 2 ? ' rev' : ''} reveal">
-  <div class="story-ph"><img src="${r.image}" alt="${esc(r.titre)}" loading="lazy" width="540" height="620"><span class="n">${String(i + 1).padStart(2, '0')}</span></div>
-  <div class="story-txt">
-    <span class="tag">${esc(M[r.metier]?.nom || '')}${r.lieu && r.lieu !== 'Gard' ? ' · ' + esc(r.lieu) : ''}</span>
-    <h3>${esc(r.titre)}</h3>
-    <p>${esc(r.description)}</p>
-    ${r.parole ? `<blockquote><p>« ${esc(r.parole)} »</p><cite>Extrait de notre page Facebook</cite></blockquote>` : ''}
-    ${r.video ? `<a class="link" href="${r.video}" rel="noopener" target="_blank">Voir la vidéo du chantier ${I.arrow}</a>` : ''}
-  </div>
-</article>`;
+// Chantiers racontés : trois récits courts sous l'avant / après
+const tale = r => `<a class="tale" href="${r.video || `/realisations/#f-${r.metier}`}"${r.video ? ' rel="noopener" target="_blank"' : ''}>
+  <span class="tale-ph">${pimg(r.image, '140px', `alt="" loading="lazy" width="140" height="140"`)}</span>
+  <span class="tale-t"><small>${esc(M[r.metier]?.nom || '')}${r.lieu && r.lieu !== 'Gard' ? ' · ' + esc(r.lieu) : ''}</small><b>${esc(r.titre)}</b><span>${esc(r.description)}</span>
+  <i>${r.video ? `${I.play} Voir la vidéo` : `Voir le chantier ${I.arrow}`}</i></span></a>`;
 const STRIP = [['renovation', 'voute-pierre'], ['salles-de-bain', 'sdb-verte'], ['piscines', 'piscine-travertin-2'], ['terrasses-exterieurs', 'opus-escaliers-maison']]
   .map(([slug, f]) => ({ m: M[slug], img: `/assets/photos/${f}.jpg` })).filter(x => x.m);
+// Vignette de village (accueil, pages communes)
+const vTile = (c, from) => `<a class="vtile" href="/zone-intervention/${c.slug}/"><img src="${c.photo.src.replace('.jpg', '-600.jpg')}" alt="" loading="lazy" width="600" height="450"><span><b>${esc(c.nom)}</b>${from ? `à ${from} km` : c.slug === 'macon-quissac' ? 'Notre base' : `${c.km} km de Quissac`}</span></a>`;
+const HERO_MQ = '(max-width: 760px) and (orientation: portrait)';
+const heroImg = (s, i) => {
+  const set = `/assets/hero/${s.f}-1200.jpg 1200w, /assets/hero/${s.f}.jpg 2048w`, m = `/assets/hero/${s.f}-m.webp`;
+  return i === 0
+    ? `<picture><source media="${HERO_MQ}" srcset="${m}"><img class="on" src="/assets/hero/${s.f}-1200.jpg" srcset="${set}" sizes="100vw" alt="" width="2048" height="1536" fetchpriority="high"></picture>`
+    : `<picture><source media="${HERO_MQ}" data-srcset="${m}"><img data-src="/assets/hero/${s.f}-1200.jpg" data-srcset="${set}" sizes="100vw" alt="" width="2048" height="1536" data-cap="${esc(s.titre)}" data-lieu="${esc(s.lieu)}"></picture>`;
+};
+const H0 = HERO_SLIDES[0].f;
 
 add('/', {
   overlay: true,
+  preload: webp(`<link rel="preload" as="image" href="/assets/hero/${H0}-m.webp" media="${HERO_MQ}" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero/${H0}-1200.jpg" imagesrcset="/assets/hero/${H0}-1200.jpg 1200w, /assets/hero/${H0}.jpg 2048w" imagesizes="100vw" media="not all and ${HERO_MQ}" fetchpriority="high">
+`),
   title: 'Maçon à Quissac (Gard) — CRM Maçonnerie Générale, Cyril Rives',
   desc: 'Cyril Rives, artisan maçon à Quissac : rénovation de maisons de village, salles de bain, toitures, terrasses, béton armé. Devis gratuit dans un rayon de 50 km.',
   body: `
 <section class="hero on-dark">
-  <div class="hero-bg" aria-hidden="true">${HERO_SLIDES.map((s, i) => i === 0
-    ? `<img class="on" src="/assets/hero/${s.f}.jpg" srcset="/assets/hero/${s.f}-1200.jpg 1200w, /assets/hero/${s.f}.jpg 2048w" sizes="100vw" alt="" width="2048" height="1536" fetchpriority="high">`
-    : `<img data-src="/assets/hero/${s.f}.jpg" data-srcset="/assets/hero/${s.f}-1200.jpg 1200w, /assets/hero/${s.f}.jpg 2048w" sizes="100vw" alt="" width="2048" height="1536" data-cap="${esc(s.titre)}" data-lieu="${esc(s.lieu)}">`).join('')}</div>
+  <div class="hero-bg" aria-hidden="true">${HERO_SLIDES.map(heroImg).join('')}</div>
   <div class="t">
     <span class="eyebrow">Maçon à ${esc(S.adresse.ville)} · ${esc(S.adresse.departement)}</span>
     <h1><span class="l"><span>De la fondation</span></span><span class="l"><span><em>à la faïence.</em></span></span></h1>
@@ -338,7 +352,7 @@ add('/', {
     <div class="hero-prog"><span class="n">01</span><span class="bars">${HERO_SLIDES.map((s, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</span><span>${String(HERO_SLIDES.length).padStart(2, '0')}</span></div>
   </div></div>
 </section>
-<nav class="strip" id="suite" aria-label="Nos principaux métiers">${STRIP.map((x, i) => `<a href="/metiers/${x.m.slug}/"><img src="${x.img}" alt="" loading="lazy" width="540" height="660"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="lbl"><b>${esc(x.m.nom)}</b><span>Découvrir ${I.arrow}</span></span></a>`).join('')}</nav>
+<nav class="strip" id="suite" aria-label="Nos principaux métiers">${STRIP.map((x, i) => `<a href="/metiers/${x.m.slug}/">${pimg(x.img, '(max-width: 900px) 50vw, 25vw', 'alt="" loading="lazy" width="540" height="660"')}<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="lbl"><b>${esc(x.m.nom)}</b><span>Découvrir ${I.arrow}</span></span></a>`).join('')}</nav>
 
 <section class="section">
   <div class="wrap intro">
@@ -352,7 +366,33 @@ add('/', {
   </div>
 </section>
 
-<section class="section dark on-dark pool">
+<section class="section dark on-dark bax" id="avant-apres" aria-label="Nos chantiers, avant et après">
+  <div class="wrap bax-grid">
+    <div class="bax-head reveal">
+      <span class="eyebrow">Avant / après</span>
+      <h2>Faites glisser, <em>jugez par vous-même.</em></h2>
+      <p class="lead">De vrais chantiers, photographiés avant et après notre passage. Choisissez-en un et faites glisser le curseur.</p>
+    </div>
+    <div class="bax-stage reveal">
+      <div class="ba bax-ba" data-sweep>
+        ${pimg(BAX[0].avant, '(max-width: 900px) 100vw, 56vw', `class="bimg" alt="Avant : ${esc(BAX[0].titre)}" loading="lazy" width="1200" height="1600"`)}
+        <div class="after-img">${pimg(BAX[0].image, '(max-width: 900px) 100vw, 56vw', `alt="Après : ${esc(BAX[0].titre)}" loading="lazy" width="1200" height="1600"`)}</div>
+        <span class="lbl l">Avant</span><span class="lbl r">Après</span><div class="handle"></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après">
+      </div>
+    </div>
+    <div class="bax-side reveal">
+      <ol class="bax-list">${BAX.map((r, i) => `<li><button type="button"${i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} data-avant="${r.avant}" data-apres="${r.image}" data-titre="${esc(r.titre)}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(r.titre)}</b><span class="m">${esc(M[r.metier] ? M[r.metier].court || M[r.metier].nom : '')}</span></button></li>`).join('')}</ol>
+      <a class="link" href="/realisations/">Toutes nos réalisations ${I.arrow}</a>
+    </div>
+  </div>
+  <div class="wrap bax-tales">
+    <p class="tales-k">Racontés sur le chantier</p>
+    <div class="tales">${STORIES.map(tale).join('')}</div>
+  </div>
+</section>
+
+<section class="section paper pool">
   <div class="wrap pool-grid">
     <div class="pool-txt reveal">
       <span class="eyebrow">Notre passion</span>
@@ -362,46 +402,18 @@ add('/', {
       <div class="btns"><a class="btn btn-primary" href="/metiers/piscines/">Découvrir nos piscines</a><a class="btn btn-line" href="/contact/">Parler de votre piscine</a></div>
     </div>
     <div class="pool-ph reveal">
-      <a class="a" href="/metiers/piscines/"><img src="/assets/photos/piscine-beton.jpg" alt="Piscine neuve avec volet de sécurité et plage tout autour" loading="lazy" width="800" height="600"><span class="ph-cap"><b>Piscine neuve et sa plage</b>Dans le Gard</span></a>
-      <a class="b" href="/metiers/piscines/"><img src="/assets/photos/piscine-escalier.jpg" alt="Piscine avec escalier intégré à la mise en eau" loading="lazy" width="800" height="600"></a>
-      <a class="c" href="/metiers/piscines/"><img src="/assets/photos/pool-house.jpg" alt="Pool-house maçonné au bord d'une piscine" loading="lazy" width="600" height="800"></a>
+      <a class="a" href="/metiers/piscines/">${pimg('/assets/photos/piscine-beton.jpg', '(max-width: 900px) 60vw, 30vw', 'alt="Piscine neuve avec volet de sécurité et plage tout autour" loading="lazy" width="800" height="600"')}<span class="ph-cap"><b>Piscine neuve et sa plage</b>Dans le Gard</span></a>
+      <a class="b" href="/metiers/piscines/">${pimg('/assets/photos/piscine-escalier.jpg', '(max-width: 900px) 45vw, 22vw', 'alt="Piscine avec escalier intégré à la mise en eau" loading="lazy" width="800" height="600"')}</a>
+      <a class="c" href="/metiers/piscines/">${pimg('/assets/photos/pool-house.jpg', '(max-width: 900px) 45vw, 22vw', 'alt="Pool-house maçonné au bord d\'une piscine" loading="lazy" width="600" height="800"')}</a>
     </div>
   </div>
 </section>
-
-
-<section class="section">
-  <div class="wrap">
-    <div class="head"><div><span class="eyebrow">Carnet de chantier</span><h2>Trois chantiers racontés.</h2></div><p class="lead">Une voûte en pierre remise à nu, la façade d'un mas rejointoyée, un bassin en béton armé face aux Cévennes : le bâti ancien comme le neuf.</p></div>
-    <div class="stories cards">${STORIES.map(story).join('')}</div>
-  </div>
-</section>
-
-<section class="section dark on-dark bax" id="avant-apres" aria-label="Avant / après">
-  <div class="wrap bax-grid">
-    <div class="bax-stage reveal">
-      <div class="ba bax-ba" data-sweep>
-        <img class="bimg" src="${BAX[0].avant}" alt="Avant : ${esc(BAX[0].titre)}" loading="lazy" width="1200" height="1600">
-        <div class="after-img"><img src="${BAX[0].image}" alt="Après : ${esc(BAX[0].titre)}" loading="lazy" width="1200" height="1600"></div>
-        <span class="lbl l">Avant</span><span class="lbl r">Après</span><div class="handle"></div>
-        <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après">
-      </div>
-    </div>
-    <div class="bax-txt reveal">
-      <span class="eyebrow">Avant / après</span>
-      <h2>Faites glisser, <em>jugez par vous-même.</em></h2>
-      <p class="lead">De vrais chantiers, photographiés avant et après notre passage. Choisissez-en un et faites glisser le curseur.</p>
-      <ol class="bax-list">${BAX.map((r, i) => `<li><button type="button"${i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} data-avant="${r.avant}" data-apres="${r.image}" data-titre="${esc(r.titre)}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(r.titre)}</b><span class="m">${esc(M[r.metier] ? M[r.metier].court || M[r.metier].nom : '')}</span></button></li>`).join('')}</ol>
-      <a class="link" href="/realisations/">Toutes nos réalisations ${I.arrow}</a>
-    </div>
-  </div>
-</section>
-${cercle()}
+${cercle('')}
 ${avisBloc()}
 
 <section class="section dark on-dark">
   <div class="wrap">
-    <div class="head" id="methode"><div><span class="eyebrow">Méthode</span><h2>Notre méthode.</h2></div></div>
+    <div class="head" id="methode"><div><span class="eyebrow">Méthode</span><h2>Du premier appel <em>à la réception.</em></h2></div></div>
     <div class="steps">
       <div class="step reveal"><h3>On se parle</h3><p>Vous nous appelez ou remplissez le formulaire. Nous vous rappelons sous 48 h.</p></div>
       <div class="step reveal"><h3>Nous venons voir</h3><p>Sur place, nous regardons le terrain, le bâti et vos contraintes. C'est gratuit.</p></div>
@@ -411,17 +423,12 @@ ${avisBloc()}
   </div>
 </section>
 
-${posts().length >= 3 ? `<section class="section paper">
+<section class="section paper vil">
   <div class="wrap">
-    <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="link" href="/realisations/#en-direct">Tout voir \${I.arrow}</a><p class="lead">Chaque chantier publié sur notre page Facebook arrive ici automatiquement.</p></div>
-    <div class="journal">\${posts().slice(0, 3).map(postCard).join('')}</div>
-  </div>
-</section>` : ''}
-
-<section class="section">
-  <div class="wrap split">
-    <div class="reveal"><span class="eyebrow">Secteur</span><h2>${esc(S.adresse.ville)} et ${S.rayonKm} km autour.</h2><p class="lead" style="margin-bottom:30px">Nous intervenons dans la vallée du Vidourle, la garrigue nîmoise et le piémont cévenol : jusqu'à Nîmes, Alès, Lunel et le nord de Montpellier.</p>${towns()}</div>
-    <div class="reveal">${mapFrame('3.35%2C43.55%2C4.65%2C44.27', "Carte du secteur d'intervention autour de Quissac")}</div>
+    <div class="head"><div><span class="eyebrow">Secteur</span><h2>${esc(S.adresse.ville)} et <em>${S.rayonKm} km autour.</em></h2></div><a class="link" href="/zone-intervention/">Voir la carte du secteur ${I.arrow}</a>
+      <p class="lead">La vallée du Vidourle, la garrigue nîmoise et le piémont cévenol : jusqu'à Nîmes, Alès, Lunel et le nord de Montpellier.</p></div>
+    <div class="vtiles">${ZONE_TILES.map(c => vTile(c)).join('')}</div>
+    <div class="vil-foot">${zoneCheck('zc-home', 'Votre commune n’y est pas ? Vérifiez-la ici')}<p class="vil-also"><span>Et aussi</span>${ZONE_ALSO.map(c => `<a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a>`).join('')}</p></div>
   </div>
 </section>
 ${cta()}`
@@ -433,14 +440,15 @@ add('/metiers/', {
   title: 'Nos métiers de maçon dans le Gard | CRM Maçonnerie Générale',
   desc: 'Rénovation intérieure, salles de bain, toitures, terrasses, béton armé, murs, façades : tous les travaux de maçonnerie de Cyril Rives à Quissac.',
   schema: [crumbsLd([['Accueil', '/'], ['Savoir-faire', '/metiers/']])],
-  body: pageHero({ kicker: 'Savoir-faire', h1: `${METIERS.length} métiers, une même exigence.`, lead: 'Chaque métier a ses règles. Voici ce que nous réalisons pour les particuliers du Gard.', crumbItems: [['Accueil', '/'], ['Savoir-faire', '/metiers/']], img: '/assets/realisations/plancher-beton.jpg', cap: ['Plancher béton', 'Rénovation d’une maison de village'] })
-    + `<section class="section"><div class="wrap">${indexList(METIERS)}</div></section>` + cercle() + cta()
+  body: pageHero({ kicker: 'Savoir-faire', h1: `${METIERS.length} métiers, une même exigence.`, lead: 'Chaque métier a ses règles. Voici ce que nous réalisons pour les particuliers du Gard.', crumbItems: [['Accueil', '/'], ['Savoir-faire', '/metiers/']], img: '/assets/photos/ouverture-pierre.jpg', cap: ['Ouverture dans un mur en pierre', 'Rénovation dans le Gard'] })
+    + `<section class="section"><div class="wrap">${mCards(METIERS)}</div></section>` + cercle() + cta()
 });
 
 for (const m of METIERS) {
   const reals = SHOWN.filter(r => r.metier === m.slug);
   const villes = COMMUNES.filter(c => c.focus.includes(m.slug));
   const art = ARTICLES.filter(a => a.metier === m.slug);
+  const withCercle = ['renovation', 'salles-de-bain', 'piscines', 'construction-extension'].includes(m.slug);
   const items = [['Accueil', '/'], ['Savoir-faire', '/metiers/'], [m.nom, `/metiers/${m.slug}/`]];
   const HEROS = { 'renovation': 'voute-pierre-2', 'salles-de-bain': 'sdb-verte', 'toitures-genoises': 'toiture-apres', 'terrasses-exterieurs': 'opus-escaliers-maison', 'piscines': 'piscine-travertin-2', 'construction-extension': 'bassin', 'murs-clotures': 'murs-rue', 'enduits-facades': 'mas-pierre-2' };
   const img = HEROS[m.slug] ? `/assets/photos/${HEROS[m.slug]}.jpg` : realPhoto(m.slug, 0);
@@ -468,8 +476,8 @@ ${m.slug === 'piscines' ? `<section class="section dark on-dark"><div class="wra
     ${art.map(a => `<p style="margin-top:24px"><a class="link" href="/conseils/${a.slug}/">À lire : ${esc(a.titre)} ${I.arrow}</a></p>`).join('')}</div>
   <div class="faq reveal">${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.r)}</p></details>`).join('')}</div>
 </div></section>
-${['renovation', 'salles-de-bain', 'piscines', 'construction-extension'].includes(m.slug) ? cercle(reals.length ? '' : 'paper') : ''}
-<section class="section dark on-dark"><div class="wrap"><div class="head"><div><span class="eyebrow">Aussi</span><h2>Nos autres métiers.</h2></div></div>${indexList(METIERS.filter(x => x.slug !== m.slug))}</div></section>
+${withCercle ? cercle(reals.length ? '' : 'paper') : ''}
+<section class="section${(withCercle ? !reals.length : reals.length) ? '' : ' paper'}"><div class="wrap"><div class="head"><div><span class="eyebrow">Aussi</span><h2>Nos autres <em>métiers.</em></h2></div></div>${mCards(METIERS.filter(x => x.slug !== m.slug), true)}</div></section>
 ${cta(`Votre projet : <em>${esc(m.court.toLowerCase())}</em> ?`)}`
   });
 }
@@ -481,7 +489,7 @@ add('/realisations/', {
   desc: 'Murs, façades, terrasses, toitures, rénovations et extensions réalisés par CRM Maçonnerie autour de Quissac. Photos avant / après.',
   schema: [crumbsLd([['Accueil', '/'], ['Réalisations', '/realisations/']])],
   body: pageHero({ kicker: 'Réalisations', h1: 'Nos chantiers, <em>en images.</em>', lead: 'Une sélection de nos chantiers dans le Gard. Faites glisser le curseur pour comparer avant et après.', crumbItems: [['Accueil', '/'], ['Réalisations', '/realisations/']], btns: false })
-    + `<section class="section"><div class="wrap">${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map(r => realCard(r)).join('')}</div></div></section>`
+    + `<section class="section"><div class="wrap"><h2 class="sr-only">Tous nos chantiers</h2>${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map((r, i) => realCard(r, i ? '' : 'lead')).join('')}</div></div></section>`
     + (posts().length ? `<section class="section paper" id="en-direct"><div class="wrap">
   <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
   <div class="journal">${posts().slice(0, 6).map(postCard).join('')}</div>
@@ -513,7 +521,7 @@ for (const c of COMMUNES) {
     title: c.metaTitle, desc: c.metaDesc, schema: [crumbsLd(items)],
     body: pageHero({ kicker: `${c.nom} · ${c.cp}`, h1: `Votre maçon <em>à ${esc(c.nom)}.</em>`, lead: c.accroche, crumbItems: items, bg: c.photo ? { src: c.photo.src, credit: credit(c.photo) } : null }) + `
 <section class="section"><div class="wrap split" style="align-items:start">
-  <div class="reveal"><div class="eyebrow">Travaux à ${esc(c.nom)}</div>${c.texte.map(t => `<p class="lead" style="color:var(--ink)">${esc(t)}</p>`).join('')}
+  <div class="reveal"><div class="eyebrow">Travaux à ${esc(c.nom)}</div><h2>Le bâti d'ici, <em>nous le connaissons.</em></h2>${c.texte.map(t => `<p class="lead" style="color:var(--ink)">${esc(t)}</p>`).join('')}
     <h3 style="margin-top:32px">Les demandes les plus fréquentes</h3>
     <ul class="ticks">${fm.map(m => `<li><a href="/metiers/${m.slug}/">${esc(m.nom)}</a> — ${esc(m.prestations.slice(0, 2).join(', ').toLowerCase())}</li>`).join('')}</ul>
     <p class="muted">Et tous les autres travaux : ${METIERS.filter(m => !c.focus.includes(m.slug)).map(m => `<a href="/metiers/${m.slug}/">${esc(m.nom.toLowerCase())}</a>`).join(', ')}.</p></div>
@@ -524,7 +532,8 @@ for (const c of COMMUNES) {
     <a class="btn btn-primary" href="/contact/" style="width:100%;margin-top:18px">Demander un devis</a></div>
 </div></section>
 ${realsAny.length ? `<section class="section paper"><div class="wrap"><div class="head"><div><div class="eyebrow">Réalisations</div><h2>Dans le <em>secteur.</em></h2></div></div>${worksGrid(realsAny)}</div></section>` : ''}
-<section class="section"><div class="wrap"><div class="eyebrow">Communes voisines</div>${`<ul class="towns">${COMMUNES.filter(x => x.slug !== c.slug).map(x => `<li><a href="/zone-intervention/${x.slug}/">${esc(x.nom)}</a></li>`).join('')}</ul>`}</div></section>
+<section class="section vil"><div class="wrap"><div class="head"><div><span class="eyebrow">Aux alentours</span><h2>Nous intervenons aussi <em>à côté.</em></h2></div><a class="link" href="/zone-intervention/">Toutes nos communes ${I.arrow}</a></div>
+  <div class="vtiles">${COMMUNES.filter(x => x.slug !== c.slug && x.photo).map(x => ({ x, d: Math.max(1, Math.round(dist(c, x))) })).sort((p, q) => p.d - q.d).slice(0, 4).map(({ x, d }) => vTile(x, d)).join('')}</div></div></section>
 ${cta(`Un projet <em>à ${esc(c.nom)}</em> ?`)}`
   });
 }
@@ -535,18 +544,21 @@ add('/conseils/', {
   desc: 'Les conseils de Cyril Rives, maçon à Quissac : enduits de façade, murs de clôture, terrasses… pour préparer vos travaux dans le Gard.',
   schema: [crumbsLd([['Accueil', '/'], ['Conseils', '/conseils/']])],
   body: pageHero({ kicker: 'Conseils', h1: 'Bien préparer <em>ses travaux.</em>', lead: "Nos réponses aux questions qu'on nous pose le plus souvent.", crumbItems: [['Accueil', '/'], ['Conseils', '/conseils/']], btns: false })
-    + `<section class="section"><div class="wrap"><div class="grid g3">${ARTICLES.map(a => `<a class="card reveal" href="/conseils/${a.slug}/"><div class="ph"><img src="${photoFor(a.metier, 2) || a.image}" alt="" loading="lazy" width="800" height="600"></div><div class="body"><span class="tag">${esc(M[a.metier].nom)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.resume)}</p><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>` + cta()
+    + `<section class="section"><div class="wrap"><div class="grid g3">${ARTICLES.map(a => `<a class="card reveal" href="/conseils/${a.slug}/"><div class="ph">${pimg(a.image, '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[a.metier].nom)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.resume)}</p><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>` + cta()
 });
 for (const a of ARTICLES) {
   const items = [['Accueil', '/'], ['Conseils', '/conseils/'], [a.titre, `/conseils/${a.slug}/`]];
   add(`/conseils/${a.slug}/`, {
     title: `${a.titre} | CRM Maçonnerie`, desc: a.metaDesc,
     schema: [crumbsLd(items), { '@context': 'https://schema.org', '@type': 'Article', headline: a.titre, datePublished: a.date, dateModified: a.date, author: { '@type': 'Person', name: S.dirigeant }, publisher: { '@id': S.url + '/#entreprise' }, image: S.url + a.image, mainEntityOfPage: `${S.url}/conseils/${a.slug}/` }],
-    body: pageHero({ kicker: `Conseils · ${M[a.metier].nom}`, h1: esc(a.titre), lead: esc(a.resume), crumbItems: items, btns: false }) + `
-<section class="section"><div class="wrap"><article class="prose">
-  <p class="muted" style="font-size:.92rem">Par ${esc(S.dirigeant)} · ${frDate(a.date)}</p>${a.corps}
-  <p style="margin-top:40px"><a class="btn btn-primary" href="/metiers/${a.metier}/">${esc(M[a.metier].nom)} : nos prestations ${I.arrow}</a></p>
-</article></div></section>${cta()}`
+    body: pageHero({ kicker: `Conseils · ${M[a.metier].nom}`, h1: esc(a.titre), lead: esc(a.resume), crumbItems: items, btns: false, img: a.image,
+      extra: `<div class="sig byline"><img src="/assets/img/cyril-avatar.jpg" alt="" width="96" height="96"><span>Par ${esc(S.dirigeant)}<small>${frDate(a.date)} · ${Math.max(2, Math.round(a.corps.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200))} min de lecture</small></span></div>` }) + `
+<section class="section"><div class="wrap"><article class="prose">${a.corps}
+  <div class="prose-end"><div class="sig"><img src="/assets/img/cyril-avatar.jpg" alt="Cyril Rives" width="96" height="96" loading="lazy"><span>Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></span></div>
+  <a class="btn btn-primary" href="/metiers/${a.metier}/">${esc(M[a.metier].nom)} : nos prestations ${I.arrow}</a></div>
+</article></div></section>
+<section class="section paper"><div class="wrap"><div class="head"><div><span class="eyebrow">À lire aussi</span><h2>D'autres <em>conseils.</em></h2></div><a class="link" href="/conseils/">Tous nos conseils ${I.arrow}</a></div>
+  <div class="grid g3">${ARTICLES.filter(x => x.slug !== a.slug).sort((x, y) => (y.metier === a.metier) - (x.metier === a.metier) || y.date.localeCompare(x.date)).slice(0, 3).map(x => `<a class="card reveal" href="/conseils/${x.slug}/"><div class="ph">${pimg(x.image, '(max-width: 600px) 100vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[x.metier].nom)}</span><h3>${esc(x.titre)}</h3><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>${cta()}`
   });
 }
 

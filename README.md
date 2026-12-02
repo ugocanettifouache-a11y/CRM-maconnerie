@@ -10,18 +10,21 @@ Hébergement Cloudflare Pages, formulaire via Pages Function + Resend, journal d
 ```
 data/            ← tout le contenu (textes, coordonnées, réalisations, journal, articles)
   site.json        coordonnées, mentions légales  ⚠ valeurs [entre crochets] à remplacer
-  metiers.json     6 pages métier (+ mots-clés de classement Facebook)
-  communes.json    6 pages locales
+  metiers.json     8 pages métier (+ mots-clés de classement Facebook)
+  communes.json    14 pages communes (photos Wikimedia créditées)
   realisations.json  galerie (éditable par Cyril via Pages CMS)
   journal.json     écrit automatiquement par la synchro Facebook
-  articles.json    2 articles conseils
-src/assets/      CSS, JS, polices auto-hébergées (RGPD), images
+  articles.json    5 articles conseils
+src/assets/      CSS, JS, polices auto-hébergées (RGPD), images (JPEG + WebP)
 functions/api/devis.js   envoi du formulaire de devis
+scripts/webp.py  versions WebP, vignettes 400 px et héros mobile (lancé automatiquement par .github/workflows/optimise-images.yml)
 scripts/sync-facebook.mjs + .github/workflows/sync-facebook.yml
 .pages.yml       configuration de l'espace d'édition (Pages CMS)
 ```
 
-Pages générées (25) : accueil, 6 métiers + index, réalisations, journal de chantier, zone + 6 communes, conseils + 2 articles, à propos, contact, mentions légales, confidentialité, 404. Plus `sitemap.xml`, `robots.txt`, `_headers`.
+Pages générées (37) : accueil, 8 métiers + index, réalisations (avec « en direct du chantier »), zone + 14 communes, conseils + 5 articles, qui sommes-nous, contact, mentions légales, confidentialité, 404. Plus `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`.
+
+Images : chaque page charge la version WebP quand elle existe (le JPEG reste pour les aperçus Facebook/Google). Après un ajout manuel de photos : `python3 scripts/webp.py` (ou laisser l'action GitHub le faire).
 
 Aperçu local : `node build.mjs && npx serve dist` (ou `python3 -m http.server -d dist`).
 

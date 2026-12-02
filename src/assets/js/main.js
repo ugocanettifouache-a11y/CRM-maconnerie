@@ -69,7 +69,7 @@
     const num = document.querySelector('.hero-prog .n'), cap = document.querySelector('.hero-cap');
     const first = { cap: cap ? cap.querySelector('b').textContent : '', lieu: cap ? cap.querySelector('span').textContent : '' };
     let cur = 0;
-    const load = () => imgs.forEach(im => { if (im.dataset.src) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; } });
+    const load = () => imgs.forEach(im => { if (im.dataset.src) { const so = im.parentElement.querySelector('source[data-srcset]'); if (so) so.srcset = so.dataset.srcset; im.srcset = im.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; } });
     if (document.readyState === 'complete') setTimeout(load, 400); else addEventListener('load', () => setTimeout(load, 400));
     const go = () => {
       if (document.hidden) return;
@@ -86,12 +86,23 @@
     if (imgs.length > 1) setInterval(go, 6500);
   }
 
-  // Apparition au défilement
+  // Bouton WhatsApp : apparaît une fois le haut de page passé, s'efface au-dessus de l'appel final et du pied de page
+  const wa = document.querySelector('.wa-float');
+  if (wa) {
+    const hidden = new Set();
+    const upd = () => wa.classList.toggle('show', scrollY > Math.min(innerHeight * .7, 600) && !hidden.size);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hidden.add(e.target) : hidden.delete(e.target)); upd(); });
+      document.querySelectorAll('.cta, .site-footer').forEach(el => io.observe(el));
+    }
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+
   // Apparitions au défilement : titres qui se dévoilent, photos en rideau, grilles en cascade
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('main h2').forEach(h => { if (!h.closest('.hero, .page-hero, .cta')) h.classList.add('rv-h'); });
     document.querySelectorAll('.w .ph, .story-ph, .pool-ph a, .strip a, .fig').forEach(p => p.classList.add('rv-img'));
-    document.querySelectorAll('.index, .works, .steps, .points, .trades, .strip, .towns, .journal, .quotes, .bax-list, .ticks, .stories').forEach(g =>
+    document.querySelectorAll('.index, .works, .steps, .points, .trades, .strip, .journal, .quotes, .bax-list, .ticks, .tales, .vtiles, .mcards, .grid').forEach(g =>
       [...g.children].forEach((c, i) => { c.style.setProperty('--d', Math.min(i, 8) * 90 + 'ms'); if (!c.classList.contains('reveal') && !c.classList.contains('rv-img')) c.classList.add('rv-c'); }));
   }
   const els = document.querySelectorAll('.reveal, .rv-h, .rv-img, .rv-c');
@@ -127,7 +138,7 @@
   const bax = document.querySelector('.bax-ba');
   if (bax) {
     const range = bax.querySelector('input'), before = bax.querySelector('.bimg'), after = bax.querySelector('.after-img img');
-    const srcset = p => p.startsWith('/assets/photos/') ? `${p.replace('.jpg', '-800.jpg')} 800w, ${p} 1600w` : '';
+    const srcset = p => /^\/assets\/photos\/[\w-]+\.(jpg|webp)$/.test(p) ? `${p.replace(/\.(jpg|webp)$/, '-800.$1')} 800w, ${p} 1600w` : '';
     const setV = v => { range.value = v; range.dispatchEvent(new Event('input')); };
     let sweeping = false;
     const sweep = () => {
