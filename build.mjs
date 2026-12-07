@@ -387,8 +387,7 @@ add('/', {
 
 <section class="section">
   <div class="wrap intro">
-    <div class="reveal"><span class="eyebrow">Qui sommes-nous</span><h2>Un seul interlocuteur, du gros œuvre aux finitions.</h2>
-      <dl class="facts"><div><dt>10&nbsp;ans</dt><dd>et plus de métier</dd></div><div><dt>${S.rayonKm}&nbsp;km</dt><dd>autour de ${esc(S.adresse.ville)}</dd></div><div><dt>${METIERS.length}</dt><dd>métiers, un seul interlocuteur</dd></div><div><dt>${SHOWN.length}</dt><dd>chantiers en photos sur ce site</dd></div></dl></div>
+    <div class="reveal"><span class="eyebrow">Qui sommes-nous</span><h2>Un seul interlocuteur, du gros œuvre aux finitions.</h2></div>
     <div class="txt reveal">
       <p>CRM Maçonnerie Générale a été fondée à ${esc(S.adresse.ville)} par Cyril Rives. Notre métier, nous le prenons au sens large : couler un plancher béton, remplacer une poutre de sept mètres, refaire une toiture après un incendie, puis poser une faïence en chevrons au millimètre.</p>
       <p>CRM est une entreprise artisanale à taille humaine, forte de plus de dix ans de métier. Pas de commercial ni d'intermédiaire : celui qui vous répond au téléphone est celui qui vient voir, qui chiffre et qui réalise vos travaux. Pour ce qui n'est pas de la maçonnerie, nous nous appuyons sur notre cercle d'artisans partenaires. Et nous montrons notre travail : la plupart de nos chantiers sont filmés et publiés, étape par étape.</p>
@@ -396,6 +395,7 @@ add('/', {
       <a class="link" href="/a-propos/">Qui sommes-nous ${I.arrow}</a>
     </div>
   </div>
+  <div class="wrap"><dl class="facts reveal"><div><dt>10&nbsp;ans</dt><dd>et plus de métier</dd></div><div><dt>${S.rayonKm}&nbsp;km</dt><dd>autour de ${esc(S.adresse.ville)}</dd></div><div><dt>${METIERS.length}&nbsp;métiers</dt><dd>et un seul interlocuteur</dd></div><div><dt>${SHOWN.length}</dt><dd>chantiers en photos sur ce site</dd></div></dl></div>
 </section>
 
 <section class="section bax" id="avant-apres" aria-label="Nos chantiers, avant et après">
@@ -417,10 +417,6 @@ add('/', {
       <ol class="bax-list">${BAX.map((r, i) => `<li><button type="button"${i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} data-avant="${r.avant}" data-apres="${r.image}" data-titre="${esc(r.titre)}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(r.titre)}</b><span class="m">${esc(M[r.metier] ? M[r.metier].court || M[r.metier].nom : '')}</span></button></li>`).join('')}</ol>
       <a class="link" href="/realisations/">Toutes nos réalisations ${I.arrow}</a>
     </div>
-  </div>
-  <div class="wrap bax-tales">
-    <p class="tales-k">Racontés sur le chantier</p>
-    <div class="tales">${STORIES.map(tale).join('')}</div>
   </div>
 </section>
 
@@ -518,7 +514,7 @@ add('/realisations/', {
   desc: 'Murs, façades, terrasses, toitures, rénovations et extensions réalisés par CRM Maçonnerie autour de Quissac. Photos avant / après.',
   schema: [crumbsLd([['Accueil', '/'], ['Réalisations', '/realisations/']])],
   body: pageHero({ kicker: 'Réalisations', h1: 'Nos chantiers, <em>en images.</em>', lead: 'Une sélection de nos chantiers dans le Gard. Faites glisser le curseur pour comparer avant et après.', crumbItems: [['Accueil', '/'], ['Réalisations', '/realisations/']], btns: false })
-    + `<section class="section"><div class="wrap"><h2 class="sr-only">Tous nos chantiers</h2>${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map((r, i) => realCard(r, i ? '' : 'lead')).join('')}</div></div></section>`
+    + `<section class="section"><div class="wrap"><h2 class="sr-only">Tous nos chantiers</h2>${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map((r, i) => realCard(r, i ? '' : 'star')).join('')}</div></div></section>`
     + (posts().length ? `<section class="section" id="en-direct"><div class="wrap direct">
   <div class="direct-t reveal"><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2>
     <p>Nous publions nos chantiers au fil de l'eau : coulage, pose, finitions, avant et après. Les dernières publications de notre page apparaissent ici.</p>

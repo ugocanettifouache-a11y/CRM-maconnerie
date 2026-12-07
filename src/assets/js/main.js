@@ -16,7 +16,9 @@
   const place = el => {
     const dd = el.querySelector('.dd'); if (!dd || !desk()) return;
     dd.style.setProperty('--dd-x', '-20px');
-    const a = el.getBoundingClientRect(), w = dd.offsetWidth, m = 16, vw = document.documentElement.clientWidth;
+    // Positions mesurées à l'écran, ramenées à l'échelle de la page (agrandie sur grand écran)
+    const r = el.getBoundingClientRect(), z = r.width / (el.offsetWidth || r.width) || 1;
+    const a = { left: r.left / z }, w = dd.offsetWidth, m = 16, vw = document.documentElement.clientWidth / z;
     let x = -20; if (a.left + x + w > vw - m) x = vw - m - w - a.left; if (a.left + x < m) x = m - a.left;
     dd.style.setProperty('--dd-x', Math.round(x) + 'px');
   };
