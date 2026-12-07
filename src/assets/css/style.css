@@ -22,7 +22,8 @@
   --script:Satisfy,"Segoe Script","Brush Script MT",cursive;
   --paper:#F7F4EF; --stone:#ECE6DC; --line:#E1D9CD; --mute:#6B665F; --mute-d:#B3ADA4; --white:#fff;
   --serif:Fraunces,Georgia,"Times New Roman",serif; --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --wrap:clamp(1260px,66vw,2200px); --gut:clamp(20px,4.5vw,64px);
+  /* Pleine largeur : le contenu occupe tout l'écran, seule une marge régulière sur les côtés */
+  --wrap:2600px; --gut:clamp(20px,4vw,88px);
 }
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:90px}
@@ -182,7 +183,8 @@ p{margin:0 0 1em}
 .section.dark{background:var(--ink);color:#fff}
 /* Fond uniforme : toutes les sections sur blanc, séparées par un filet fin (le noir reste réservé aux en-têtes photo et au pied de page) */
 .section{position:relative;background:#fff}
-.section+.section::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:calc(min(var(--wrap),100%) - 2 * var(--gut));height:1px;background:var(--line)}
+/* Lignes de texte lisibles même en pleine largeur */
+.section p:not([class*="etape"]){max-width:72ch}
 .head{display:grid;grid-template-columns:1fr auto;gap:20px 48px;align-items:end;margin-bottom:clamp(26px,3vw,42px)}
 .head h2{margin:0;max-width:17ch}
 .head .lead{grid-column:1/-1;margin:4px 0 0}
@@ -348,7 +350,7 @@ p{margin:0 0 1em}
 
 /* Appel final */
 /* Bandeau final façon carte de visite : diagonale noire en haut à gauche, vague bordeaux et slogan manuscrit en bas */
-.cta{position:relative;isolation:isolate;overflow:hidden;background:#fff;color:var(--ink);border-top:1px solid var(--line)}
+.cta{position:relative;isolation:isolate;overflow:hidden;background:#fff;color:var(--ink)}
 .cta::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:clamp(110px,16vw,260px);height:clamp(70px,9vw,140px);background:var(--ink);clip-path:polygon(0 0,100% 0,0 100%)}
 .cta .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding-top:clamp(64px,7vw,96px);padding-bottom:clamp(140px,13vw,200px)}
 .cta h2{margin-bottom:12px}
@@ -1014,7 +1016,7 @@ html:not(.js) .wa-float{opacity:1;visibility:visible;transform:none}
 }
 
 /* Savoir-faire en pictogrammes, comme sur la carte de visite */
-.savoirs{background:#fff;border-bottom:1px solid var(--line)}
+.savoirs{background:#fff}
 .savoirs ul{list-style:none;margin:0;padding:26px 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .savoirs li{position:relative}
 .savoirs li+li::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--bdx);opacity:.85}
@@ -1052,4 +1054,15 @@ html:not(.js) .wa-float{opacity:1;visibility:visible;transform:none}
   .etape::before{display:none}
   .etape-ic{grid-row:1 / span 3;margin:2px 0 0}
   .etape b,.etape>span:not(.etape-ic),.etape em{grid-column:2}
+}
+
+/* Très grands écrans (pleine largeur) : moins de vide, pas de blocs démesurés */
+@media (min-width:1700px){
+  .intro{grid-template-columns:minmax(0,.8fr) minmax(0,2fr)}
+  .intro .txt{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-content:start}
+  .intro .txt>p{margin-top:0}
+  .intro .txt>.sig,.intro .txt>.link{grid-column:1 / -1;justify-self:start}
+  .works .w,.works .w.mid{grid-column:span 3}
+  .works .w.big{grid-column:span 6;grid-row:auto}
+  .works .w.big .ph{aspect-ratio:8/3.3;flex:none;min-height:0}
 }
