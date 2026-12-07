@@ -339,16 +339,18 @@ const heroImg = (s, i) => {
     : `<picture><source media="${HERO_MQ}" data-srcset="${m}"><img data-src="/assets/hero/${s.f}-1200.jpg" data-srcset="${set}" sizes="100vw" alt="" width="2048" height="1536" data-cap="${esc(s.titre)}" data-lieu="${esc(s.lieu)}"></picture>`;
 };
 const H0 = HERO_SLIDES[0].f;
-// Comment ça se passe : quatre temps, illustrés par de vraies photos (la piscine avant / après est le même chantier)
+// Comment ça se passe : quatre étapes, pictogrammes pleins dans un rond bordeaux (comme au verso de la carte de visite)
+const ICS = {
+  tel: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1 1 0 0 0-1.02.24l-2.2 2.2a15.1 15.1 0 0 1-6.59-6.59l2.2-2.21a1 1 0 0 0 .25-1A11.4 11.4 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
+  devis: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/></svg>',
+  mur: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4H2zm11 0h9v4h-9zM2 10h4v4H2zm6 0h8v4H8zm10 0h4v4h-4zM2 16h9v4H2zm11 0h9v4h-9z"/></svg>',
+};
 const ETAPES = [
-  { img: '/assets/img/cyril.jpg', alt: 'Cyril Rives, fondateur de CRM', cap: 'Cyril Rives, fondateur', note: 'Rappel sous 48 h', t: 'Vous nous appelez',
-    p: `Au <a href="tel:${S.telephoneLien}">${esc(S.telephone)}</a> ou par le formulaire. Pas de standard : c'est nous qui répondons.` },
-  { img: '/assets/photos/piscine-beton-avant.jpg', alt: 'Terrain avant travaux, emplacement de la piscine tracé dans l\'herbe', cap: 'Avant : le tracé de la piscine', note: 'Visite gratuite', t: 'Nous venons voir',
-    p: 'Sur place : le terrain, l\'état du bâti, l\'accès pour les engins. Ensuite, un devis détaillé poste par poste, avec notre attestation décennale.' },
-  { img: '/assets/photos/extension-ferraillage.jpg', alt: 'Ferraillage d\'une dalle d\'extension avant coulage du béton', cap: 'Pendant : le ferraillage d\'une dalle', note: 'Chantier tenu propre', t: 'Le chantier',
-    p: 'Fait dans les règles et tenu propre. Nous filmons la plupart de nos chantiers : vous suivez l\'avancement étape par étape.' },
-  { img: '/assets/photos/piscine-beton.jpg', alt: 'La même piscine terminée, avec sa plage et son volet', cap: 'Après : la même piscine, terminée', note: 'Réception ensemble', t: 'La réception',
-    p: 'Avant de partir, nous faisons le tour du chantier avec vous, point par point. La réception se fait ensemble.' },
+  { ic: ICS.tel, t: 'Vous appelez', note: 'rappel sous 48 h', p: `Au <a href="tel:${S.telephoneLien}">${esc(S.telephone)}</a> ou par le formulaire. C'est nous qui répondons.` },
+  { ic: ICS.pin, t: 'Nous venons voir', note: 'visite gratuite', p: "Sur place : le terrain, le bâti, l'accès pour les engins." },
+  { ic: ICS.devis, t: 'Le devis', note: 'poste par poste', p: 'Détaillé, sans ligne floue, avec notre attestation décennale.' },
+  { ic: ICS.mur, t: 'Le chantier', note: 'réception ensemble', p: 'Dans les règles, tenu propre, puis le tour du chantier avec vous.' },
 ];
 // Les savoir-faire de la carte de visite (déc. 2026), reliés aux pages métier
 const SAVOIRS = [['renovation', 'Rénovation'], ['construction-extension', 'Neuf'], ['piscines', 'Piscine'], ['toitures-genoises', 'Toiture'], ['enduits-facades', 'Façade pierre'], ['murs-clotures', 'Bâti de pierres'], ['salles-de-bain', 'Carrelage'], ['terrasses-exterieurs', 'Terrasses']];
@@ -438,11 +440,10 @@ ${avisBloc()}
 
 <section class="section paper etapes-s" id="methode" aria-labelledby="etapes-t">
   <div class="wrap">
-    <div class="etapes-head reveal"><h2 id="etapes-t">Et concrètement, comment ça se passe ?</h2>
-      <p>Un mur de clôture ou une piscine, le déroulé est le même : quatre étapes, et toujours les mêmes interlocuteurs.</p></div>
-    <ol class="etapes">${ETAPES.map((e, i) => `<li class="etape reveal">
-      <figure class="etape-ph">${e.img.startsWith('/assets/photos/') ? pimg(e.img, '(max-width: 700px) 40vw, 25vw', `alt="${esc(e.alt)}" loading="lazy" width="600" height="750"`) : `<img src="${e.img}" alt="${esc(e.alt)}" loading="lazy" width="600" height="750">`}<span class="etape-note">${e.note}</span>${e.cap ? `<figcaption>${e.cap}</figcaption>` : ''}</figure>
-      <div class="etape-t"><h3><span>${i + 1}</span>${e.t}</h3><p>${e.p}</p><p class="etape-hand" aria-hidden="true">${e.note}</p></div></li>`).join('')}</ol>
+    <div class="etapes-box reveal">
+      <div class="etapes-intro"><h2 id="etapes-t">Comment ça se passe ?</h2><p>Du mur de clôture à la piscine, toujours les mêmes étapes.</p></div>
+      <ol class="etapes">${ETAPES.map(e => `<li class="etape"><span class="etape-ic">${e.ic}</span><b>${e.t}</b><span>${e.p}</span><em class="script">${e.note}</em></li>`).join('')}</ol>
+    </div>
   </div>
 </section>
 

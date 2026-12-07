@@ -1027,31 +1027,25 @@ html:not(.js) .wa-float{opacity:1;visibility:visible;transform:none}
   .savoirs a{font-size:.8rem;gap:8px}
 }
 
-/* Accueil : « Et concrètement, comment ça se passe ? » — quatre temps en vraies photos, notes manuscrites */
-.etapes-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 64px;align-items:end;margin-bottom:clamp(30px,4vw,50px)}
-.etapes-head h2{margin:0;max-width:16ch}
-.etapes-head p{margin:0;color:var(--mute);max-width:50ch}
-.etapes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,30px)}
-.etape-ph{position:relative;margin:0 0 20px;aspect-ratio:4/5;overflow:hidden;background:var(--stone)}
-.etape-ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.etape:hover .etape-ph img{transform:scale(1.04)}
-.etape-ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(0deg,rgba(11,11,12,.78),rgba(11,11,12,0));color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.01em}
-.etape-note{position:absolute;top:16px;left:14px;z-index:1;transform:rotate(-4deg);background:#fff;color:var(--bdx);font:400 1.35rem/1 var(--script);padding:7px 13px 10px;box-shadow:0 8px 18px rgba(0,0,0,.2)}
-.etape:nth-child(even) .etape-note{left:auto;right:14px;transform:rotate(3deg)}
-.etape h3{display:flex;align-items:baseline;gap:12px;font-size:1.4rem;line-height:1.15;margin:0 0 8px}
-.etape h3 span{flex:none;font:600 1.4rem/1 var(--serif);color:var(--bdx)}
-.etape p{margin:0;font-size:.95rem;line-height:1.6;color:#4A4640}
-.etape p a{color:var(--ink);font-weight:700;white-space:nowrap}
-.etape .etape-hand{display:none}
-@media (max-width:1000px){.etapes-head{grid-template-columns:1fr}.etapes{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}}
-@media (max-width:600px){
-  .etapes{grid-template-columns:1fr;row-gap:22px}
-  .etape{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:start}
-  .etape-ph{margin:0;aspect-ratio:3/4}
-  .etape-ph figcaption{display:none}
-  .etape-note{display:none}
-  .etape .etape-hand{display:block;margin-top:6px;font:400 1.3rem/1.1 var(--script);color:var(--bdx)}
-  .etape h3{font-size:1.2rem;gap:9px}
-  .etape h3 span{font-size:1.2rem}
-  .etape p{font-size:.9rem}
+/* Accueil : « Comment ça se passe ? » — bloc compact façon carte de visite (ronds bordeaux, filets verticaux) */
+.etapes-s{padding:clamp(40px,4.5vw,64px) 0}
+.etapes-box{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,3fr);gap:28px clamp(28px,3vw,48px);align-items:center;background:#fff;border:1px solid var(--line);padding:clamp(26px,3vw,40px) clamp(22px,3vw,44px)}
+.etapes-intro h2{font-size:clamp(1.7rem,2.3vw,2.2rem);margin:0 0 8px}
+.etapes-intro p{margin:0;color:var(--mute);font-size:.95rem;line-height:1.55}
+.etapes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.etape{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:2px 22px}
+.etape::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--bdx);opacity:.8}
+.etape-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bdx);color:#fff;margin-bottom:8px}
+.etape-ic svg{width:21px;height:21px}
+.etape b{font:600 1.15rem/1.2 var(--serif);color:var(--ink)}
+.etape>span:not(.etape-ic){font-size:.88rem;line-height:1.5;color:#55504A}
+.etape a{color:var(--ink);font-weight:700;white-space:nowrap}
+.etape em{margin-top:4px;font-size:1.25rem;line-height:1;color:var(--bdx)}
+@media (max-width:1100px){.etapes-box{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .etapes{grid-template-columns:1fr}
+  .etape{display:grid;grid-template-columns:40px 1fr;column-gap:14px;row-gap:2px;padding:14px 0;border-top:1px solid var(--line)}
+  .etape::before{display:none}
+  .etape-ic{grid-row:1 / span 3;margin:2px 0 0}
+  .etape b,.etape>span:not(.etape-ic),.etape em{grid-column:2}
 }
