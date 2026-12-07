@@ -15,6 +15,13 @@ const INDEX = process.env.INDEXATION === 'on';
 import { createHash } from 'node:crypto';
 const ver = f => createHash('sha1').update(readFileSync(join(ROOT, 'src', f))).digest('hex').slice(0, 8);
 const V = { css: ver('assets/css/style.css'), js: ver('assets/js/main.js') };
+// Logos et images fixes : empreinte du fichier dans l'adresse, pour qu'un logo modifié s'affiche tout de suite
+// (sinon le navigateur garde l'ancien jusqu'à 24 h en cache)
+const IMG_V = new Map();
+const imgVersion = html => html.replace(/\/assets\/img\/([\w.-]+\.(?:svg|png|jpe?g|webp))(?![?\w])/g, (m, f) => {
+  if (!IMG_V.has(f)) IMG_V.set(f, existsSync(join(ROOT, 'src/assets/img', f)) ? ver('assets/img/' + f) : '');
+  return IMG_V.get(f) ? `${m}?v=${IMG_V.get(f)}` : m;
+});
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 const pages = [];
 
@@ -187,7 +194,7 @@ ${footer()}
 </html>`;
   // Le JPEG reste dans <head> (aperçus Facebook, Google) ; la page elle-même charge le WebP
   const cut = html.indexOf('<body>');
-  return html.slice(0, cut) + webp(html.slice(cut));
+  return imgVersion(html.slice(0, cut) + webp(html.slice(cut)));
 }
 
 function footer() {
