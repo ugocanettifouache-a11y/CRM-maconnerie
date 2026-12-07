@@ -284,7 +284,7 @@ function add(path, opts) { pages.push({ path, ...opts }); }
 
 // ---------- Cercle d'artisans partenaires ----------
 const TRADES = [['plomberie', 'Plomberie & sanitaire', 'Réseaux, évacuations, sanitaires'], ['elec', 'Électricité', 'Mise aux normes, tableau, éclairage'], ['menuiserie', 'Menuiserie', 'Fenêtres, portes, escaliers'], ['platre', 'Plâtrerie & isolation', 'Cloisons, doublages, plafonds'], ['peinture', 'Peinture', 'Murs, plafonds, boiseries'], ['chauffage', 'Chauffage & climatisation', 'Pompe à chaleur, radiateurs, clim']];
-const cercle = (cls = 'paper') => `<section class="section ${cls} cercle" id="cercle"><div class="wrap split" style="align-items:start">
+const cercle = (cls = '') => `<section class="section ${cls} cercle" id="cercle"><div class="wrap split" style="align-items:start">
   <div class="reveal"><span class="eyebrow">Notre cercle d'artisans</span><h2>Tous les corps de métier, <em>un seul interlocuteur.</em></h2>
     <p class="lead" style="margin-top:26px">Une rénovation ne s'arrête pas à la maçonnerie. Pour la plomberie, l'électricité, la menuiserie ou la plâtrerie, nous faisons appel à des artisans qualifiés que nous connaissons bien, avec qui nous travaillons chantier après chantier.</p>
     <p>Vous n'avez qu'un contact : nous. Nous organisons le planning, coordonnons les interventions et suivons le chantier jusqu'à la réception, sans que vous ayez à courir après chaque corps de métier.</p>
@@ -393,7 +393,7 @@ add('/', {
   </div>
 </section>
 
-<section class="section dark on-dark bax" id="avant-apres" aria-label="Nos chantiers, avant et après">
+<section class="section bax" id="avant-apres" aria-label="Nos chantiers, avant et après">
   <div class="wrap bax-grid">
     <div class="bax-head reveal">
       <span class="eyebrow">Avant / après</span>
@@ -419,7 +419,7 @@ add('/', {
   </div>
 </section>
 
-<section class="section paper pool">
+<section class="section pool">
   <div class="wrap pool-grid">
     <div class="pool-txt reveal">
       <span class="eyebrow">Notre passion</span>
@@ -438,7 +438,7 @@ add('/', {
 ${cercle('')}
 ${avisBloc()}
 
-<section class="section paper etapes-s" id="methode" aria-labelledby="etapes-t">
+<section class="section etapes-s" id="methode" aria-labelledby="etapes-t">
   <div class="wrap">
     <div class="etapes-box reveal">
       <div class="etapes-intro"><h2 id="etapes-t">Comment ça se passe ?</h2><p>Du mur de clôture à la piscine, toujours les mêmes étapes.</p></div>
@@ -484,9 +484,9 @@ for (const m of METIERS) {
   <div class="reveal"><span class="eyebrow">Notre approche</span><h2>Bien fait, et fait pour durer.</h2><p class="lead" style="margin-top:26px">${esc(m.intro)}</p></div>
   <div class="reveal"><h3>Ce que nous réalisons</h3><ul class="ticks">${m.prestations.map(p => `<li>${esc(p)}</li>`).join('')}</ul><a class="btn btn-primary" href="/contact/">Demander un devis</a></div>
 </div></section>
-<section class="section paper"><div class="wrap"><div class="head"><div><span class="eyebrow">Nos engagements</span><h2>Ce qui fait la différence.</h2></div></div>
+<section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">Nos engagements</span><h2>Ce qui fait la différence.</h2></div></div>
   <div class="points">${m.points.map(p => `<div class="point reveal"><h3>${esc(p.titre)}</h3><p>${esc(p.texte)}</p></div>`).join('')}</div></div></section>
-${m.slug === 'piscines' ? `<section class="section dark on-dark"><div class="wrap"><div class="head"><div><span class="eyebrow">Étape par étape</span><h2>De l'idée <em>à la mise en eau.</em></h2></div></div>
+${m.slug === 'piscines' ? `<section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">Étape par étape</span><h2>De l'idée <em>à la mise en eau.</em></h2></div></div>
   <div class="steps">
     <div class="step reveal"><h3>Le projet</h3><p>Visite sur place, dessin du bassin avec vous, devis détaillé et démarches en mairie.</p></div>
     <div class="step reveal"><h3>Le gros œuvre</h3><p>Implantation, terrassement, ferraillage et béton : la structure du bassin.</p></div>
@@ -494,14 +494,14 @@ ${m.slug === 'piscines' ? `<section class="section dark on-dark"><div class="wra
     <div class="step reveal"><h3>Les abords</h3><p>Margelles, plage, local technique ou pool-house, puis la mise en eau.</p></div>
   </div></div></section>
 ` : ''}${reals.length ? `<section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">Réalisations</span><h2>Quelques chantiers.</h2></div><a class="link" href="/realisations/">Toutes nos réalisations ${I.arrow}</a></div>${worksGrid(reals.slice(0, 3))}</div></section>` : ''}
-<section class="section${reals.length ? ' paper' : ''}"><div class="wrap split" style="align-items:start">
+<section class="section"><div class="wrap split" style="align-items:start">
   <div class="reveal"><span class="eyebrow">Questions fréquentes</span><h2>Vous vous demandez…</h2>
     ${villes.length ? `<p class="lead" style="margin-top:16px">Nous le faisons souvent à ${villes.map(c => `<a href="/zone-intervention/${c.slug}/">${esc(c.nom)}</a>`).join(', ')}.</p>` : ''}
     ${art.map(a => `<p style="margin-top:24px"><a class="link" href="/conseils/${a.slug}/">À lire : ${esc(a.titre)} ${I.arrow}</a></p>`).join('')}</div>
   <div class="faq reveal">${m.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.r)}</p></details>`).join('')}</div>
 </div></section>
-${withCercle ? cercle(reals.length ? '' : 'paper') : ''}
-<section class="section${(withCercle ? !reals.length : reals.length) ? '' : ' paper'}"><div class="wrap"><div class="head"><div><span class="eyebrow">Aussi</span><h2>Nos autres <em>métiers.</em></h2></div></div>${mCards(METIERS.filter(x => x.slug !== m.slug), true)}</div></section>
+${withCercle ? cercle() : ''}
+<section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">Aussi</span><h2>Nos autres <em>métiers.</em></h2></div></div>${mCards(METIERS.filter(x => x.slug !== m.slug), true)}</div></section>
 ${cta(`Votre projet : <em>${esc(m.court.toLowerCase())}</em> ?`)}`
   });
 }
@@ -514,7 +514,7 @@ add('/realisations/', {
   schema: [crumbsLd([['Accueil', '/'], ['Réalisations', '/realisations/']])],
   body: pageHero({ kicker: 'Réalisations', h1: 'Nos chantiers, <em>en images.</em>', lead: 'Une sélection de nos chantiers dans le Gard. Faites glisser le curseur pour comparer avant et après.', crumbItems: [['Accueil', '/'], ['Réalisations', '/realisations/']], btns: false })
     + `<section class="section"><div class="wrap"><h2 class="sr-only">Tous nos chantiers</h2>${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map((r, i) => realCard(r, i ? '' : 'lead')).join('')}</div></div></section>`
-    + (posts().length ? `<section class="section paper" id="en-direct"><div class="wrap">
+    + (posts().length ? `<section class="section" id="en-direct"><div class="wrap">
   <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
   <div class="journal">${posts().slice(0, 6).map(postCard).join('')}</div>
 </div></section>` : '') + cta()
@@ -555,7 +555,7 @@ for (const c of COMMUNES) {
     <div class="line">${I.pin}<div><b>Depuis</b>${esc(S.adresse.ville)} (${esc(S.adresse.codePostal)})</div></div>
     <a class="btn btn-primary" href="/contact/" style="width:100%;margin-top:18px">Demander un devis</a></div>
 </div></section>
-${realsAny.length ? `<section class="section paper"><div class="wrap"><div class="head"><div><div class="eyebrow">Réalisations</div><h2>Dans le <em>secteur.</em></h2></div></div>${worksGrid(realsAny)}</div></section>` : ''}
+${realsAny.length ? `<section class="section"><div class="wrap"><div class="head"><div><div class="eyebrow">Réalisations</div><h2>Dans le <em>secteur.</em></h2></div></div>${worksGrid(realsAny)}</div></section>` : ''}
 <section class="section vil"><div class="wrap"><div class="head"><div><span class="eyebrow">Aux alentours</span><h2>Nous intervenons aussi <em>à côté.</em></h2></div><a class="link" href="/zone-intervention/">Toutes nos communes ${I.arrow}</a></div>
   <div class="vtiles">${COMMUNES.filter(x => x.slug !== c.slug && x.photo).map(x => ({ x, d: Math.max(1, Math.round(dist(c, x))) })).sort((p, q) => p.d - q.d).slice(0, 4).map(({ x, d }) => vTile(x, d)).join('')}</div></div></section>
 ${cta(`Un projet <em>à ${esc(c.nom)}</em> ?`)}`
@@ -581,7 +581,7 @@ for (const a of ARTICLES) {
   <div class="prose-end"><div class="sig"><img src="/assets/img/cyril-avatar.jpg" alt="Cyril Rives" width="96" height="96" loading="lazy"><span>Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></span></div>
   <a class="btn btn-primary" href="/metiers/${a.metier}/">${esc(M[a.metier].nom)} : nos prestations ${I.arrow}</a></div>
 </article></div></section>
-<section class="section paper"><div class="wrap"><div class="head"><div><span class="eyebrow">À lire aussi</span><h2>D'autres <em>conseils.</em></h2></div><a class="link" href="/conseils/">Tous nos conseils ${I.arrow}</a></div>
+<section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">À lire aussi</span><h2>D'autres <em>conseils.</em></h2></div><a class="link" href="/conseils/">Tous nos conseils ${I.arrow}</a></div>
   <div class="grid g3">${ARTICLES.filter(x => x.slug !== a.slug).sort((x, y) => (y.metier === a.metier) - (x.metier === a.metier) || y.date.localeCompare(x.date)).slice(0, 3).map(x => `<a class="card reveal" href="/conseils/${x.slug}/"><div class="ph">${pimg(x.image, '(max-width: 600px) 100vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[x.metier].nom)}</span><h3>${esc(x.titre)}</h3><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>${cta()}`
   });
 }
@@ -605,7 +605,7 @@ add('/a-propos/', {
   </div>
 </div></section>
 
-<section class="section paper"><div class="wrap">
+<section class="section"><div class="wrap">
   <div class="head"><div><span class="eyebrow">Notre façon de travailler</span><h2>Ce qui se voit sur nos chantiers.</h2></div></div>
   <div class="points g4">
     <div class="point reveal"><h3>Nous montrons tout</h3><p>Nos chantiers sont filmés et publiés étape par étape : ferraillage, coulage, pose, finitions. Rien n'est caché sous l'enduit.</p></div>
@@ -615,7 +615,7 @@ add('/a-propos/', {
   </div>
 </div></section>
 
-<section class="section dark on-dark"><div class="wrap">
+<section class="section"><div class="wrap">
   <div class="head"><div><span class="eyebrow">Carnet de chantier</span><h2>Nos chantiers, racontés sur le moment.</h2></div><a class="link" href="${S.facebook}" rel="noopener" target="_blank">Notre page Facebook ${I.arrow}</a></div>
   <div class="quotes">${REAL.filter(r => r.parole).slice(0, 4).map(r => `<figure class="quote reveal"><blockquote>« ${esc(r.parole)} »</blockquote><figcaption>${esc(r.titre)}${r.video ? ` · <a href="${r.video}" rel="noopener" target="_blank">voir la vidéo</a>` : ''}</figcaption></figure>`).join('')}</div>
 </div></section>
@@ -644,7 +644,7 @@ add('/contact/', {
       <a class="qc-i" href="${WA}" target="_blank" rel="noopener"><span class="qc-ic wa">${I.wa}</span><span><small>WhatsApp</small><b>Message et photos</b></span></a>
       <a class="qc-i" href="mailto:${esc(S.email)}"><span class="qc-ic">${I.mail}</span><span><small>E-mail</small><b>Nous écrire</b></span></a>
     </div>` })
-    + `<section class="section paper devis-sec" id="demande"><div class="wrap devis-grid">
+    + `<section class="section devis-sec" id="demande"><div class="wrap devis-grid">
   <form class="wz" id="devis" data-mail="${esc(S.email)}" data-wa="${S.whatsapp}" data-tel="${S.telephoneLien}" data-tel-aff="${esc(S.telephone)}" data-lat="${BASE.lat}" data-lng="${BASE.lng}" data-r="${S.rayonKm}" novalidate>
     <div class="wz-head">
       <p class="wz-k">Demande de devis gratuit</p>
