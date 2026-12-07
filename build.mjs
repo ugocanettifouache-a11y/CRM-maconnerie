@@ -339,6 +339,17 @@ const heroImg = (s, i) => {
     : `<picture><source media="${HERO_MQ}" data-srcset="${m}"><img data-src="/assets/hero/${s.f}-1200.jpg" data-srcset="${set}" sizes="100vw" alt="" width="2048" height="1536" data-cap="${esc(s.titre)}" data-lieu="${esc(s.lieu)}"></picture>`;
 };
 const H0 = HERO_SLIDES[0].f;
+// Comment ça se passe : quatre temps, illustrés par de vraies photos (la piscine avant / après est le même chantier)
+const ETAPES = [
+  { img: '/assets/img/cyril.jpg', alt: 'Cyril Rives, fondateur de CRM', cap: 'Cyril Rives, fondateur', note: 'Rappel sous 48 h', t: 'Vous nous appelez',
+    p: `Au <a href="tel:${S.telephoneLien}">${esc(S.telephone)}</a> ou par le formulaire. Pas de standard : c'est nous qui répondons.` },
+  { img: '/assets/photos/piscine-beton-avant.jpg', alt: 'Terrain avant travaux, emplacement de la piscine tracé dans l\'herbe', cap: 'Avant : le tracé de la piscine', note: 'Visite gratuite', t: 'Nous venons voir',
+    p: 'Sur place : le terrain, l\'état du bâti, l\'accès pour les engins. Ensuite, un devis détaillé poste par poste, avec notre attestation décennale.' },
+  { img: '/assets/photos/extension-ferraillage.jpg', alt: 'Ferraillage d\'une dalle d\'extension avant coulage du béton', cap: 'Pendant : le ferraillage d\'une dalle', note: 'Chantier tenu propre', t: 'Le chantier',
+    p: 'Fait dans les règles et tenu propre. Nous filmons la plupart de nos chantiers : vous suivez l\'avancement étape par étape.' },
+  { img: '/assets/photos/piscine-beton.jpg', alt: 'La même piscine terminée, avec sa plage et son volet', cap: 'Après : la même piscine, terminée', note: 'Réception ensemble', t: 'La réception',
+    p: 'Avant de partir, nous faisons le tour du chantier avec vous, point par point. La réception se fait ensemble.' },
+];
 // Les savoir-faire de la carte de visite (déc. 2026), reliés aux pages métier
 const SAVOIRS = [['renovation', 'Rénovation'], ['construction-extension', 'Neuf'], ['piscines', 'Piscine'], ['toitures-genoises', 'Toiture'], ['enduits-facades', 'Façade pierre'], ['murs-clotures', 'Bâti de pierres'], ['salles-de-bain', 'Carrelage'], ['terrasses-exterieurs', 'Terrasses']];
 
@@ -425,19 +436,17 @@ add('/', {
 ${cercle('')}
 ${avisBloc()}
 
-<section class="section dark on-dark">
+<section class="section paper etapes-s" id="methode" aria-labelledby="etapes-t">
   <div class="wrap">
-    <div class="head" id="methode"><div><span class="eyebrow">Méthode</span><h2>Du premier appel <em>à la réception.</em></h2></div></div>
-    <div class="steps">
-      <div class="step reveal"><h3>On se parle</h3><p>Vous nous appelez ou remplissez le formulaire. Nous vous rappelons sous 48 h.</p></div>
-      <div class="step reveal"><h3>Nous venons voir</h3><p>Sur place, nous regardons le terrain, le bâti et vos contraintes. C'est gratuit.</p></div>
-      <div class="step reveal"><h3>Un devis clair</h3><p>Poste par poste, sans ligne floue, avec notre attestation décennale.</p></div>
-      <div class="step reveal"><h3>Le chantier</h3><p>Fait dans les règles, tenu propre, et réceptionné ensemble.</p></div>
-    </div>
+    <div class="etapes-head reveal"><h2 id="etapes-t">Et concrètement, comment ça se passe ?</h2>
+      <p>Un mur de clôture ou une piscine, le déroulé est le même : quatre étapes, et toujours les mêmes interlocuteurs.</p></div>
+    <ol class="etapes">${ETAPES.map((e, i) => `<li class="etape reveal">
+      <figure class="etape-ph">${e.img.startsWith('/assets/photos/') ? pimg(e.img, '(max-width: 700px) 40vw, 25vw', `alt="${esc(e.alt)}" loading="lazy" width="600" height="750"`) : `<img src="${e.img}" alt="${esc(e.alt)}" loading="lazy" width="600" height="750">`}<span class="etape-note">${e.note}</span>${e.cap ? `<figcaption>${e.cap}</figcaption>` : ''}</figure>
+      <div class="etape-t"><h3><span>${i + 1}</span>${e.t}</h3><p>${e.p}</p><p class="etape-hand" aria-hidden="true">${e.note}</p></div></li>`).join('')}</ol>
   </div>
 </section>
 
-<section class="section paper vil">
+<section class="section vil">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Secteur</span><h2>${esc(S.adresse.ville)} et <em>${S.rayonKm} km autour.</em></h2></div><a class="link" href="/zone-intervention/">Voir la carte du secteur ${I.arrow}</a>
       <p class="lead">La vallée du Vidourle, la garrigue nîmoise et le piémont cévenol : jusqu'à Nîmes, Alès, Lunel et le nord de Montpellier.</p></div>
