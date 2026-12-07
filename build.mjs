@@ -23,6 +23,7 @@ const isPlaceholder = v => /^\[.*\]$/.test(String(v || ''));
 const frDate = d => new Date(d.length === 7 ? d + '-01' : d).toLocaleDateString('fr-FR', d.length === 7 ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------- Icônes ----------
+// Pictogrammes des métiers : style plein de la carte de visite (déc. 2026)
 const I = {
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
@@ -35,14 +36,14 @@ const I = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   medal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
-  facade: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 22 24 7l18 15"/><path d="M10 19v22h28V19"/><path d="M16 26h6v6h-6zM26 26h6v6h-6z"/><path d="M21 41v-5h6v5"/></svg>',
-  mur: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h40v26H4z"/><path d="M4 22.7h40M4 31.3h40M14 14v8.7M26 14v8.7M38 14v8.7M8 22.7v8.6M20 22.7v8.6M32 22.7v8.6M14 31.3V40M26 31.3V40M38 31.3V40"/><path d="M2 10h44"/></svg>',
-  toit: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 26 24 9l21 17"/><path d="M8 30c2-2 4-2 6 0s4 2 6 0 4-2 6 0 4 2 6 0 4-2 6 0"/><path d="M10 34v8h28v-8"/></svg>',
-  terrasse: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 38 14 24h30L34 38z"/><path d="M21 24l-8 14M28 24l-6 14M9 31h30"/><path d="M30 8c0 6-6 8-6 14M30 8c-3 2-8 2-10 0"/></svg>',
-  renovation: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 42V10h38v32"/><path d="M16 42V22h16v20"/><path d="M13 20h22" stroke-width="4"/><path d="M5 42h38"/></svg>',
-  bain: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 26h40v6a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z"/><path d="M10 26V10a4 4 0 0 1 8 0"/><path d="M14 40l-2 4M34 40l2 4"/></svg>',
-  maison: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 24 17 12l14 12"/><path d="M7 21v19h20V21"/><path d="M27 28h17v12H27" stroke-dasharray="3 3"/><path d="M14 40v-8h6v8"/></svg>',
-  piscine: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 30V10a4 4 0 0 1 8 0M26 30V10a4 4 0 0 1 8 0M14 16h20M14 23h20"/><path d="M4 36c3.3 0 3.3-2.5 6.7-2.5s3.3 2.5 6.6 2.5 3.4-2.5 6.7-2.5 3.3 2.5 6.7 2.5 3.3-2.5 6.6-2.5S40.7 36 44 36"/><path d="M4 42c3.3 0 3.3-2.5 6.7-2.5s3.3 2.5 6.6 2.5 3.4-2.5 6.7-2.5 3.3 2.5 6.7 2.5 3.3-2.5 6.6-2.5S40.7 42 44 42"/></svg>',
+  facade: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="12" height="7" rx="1.6"/><rect x="16.5" y="7" width="12" height="7" rx="1.6"/><rect x="30" y="7" width="8" height="7" rx="1.6"/><rect x="39.5" y="7" width="6" height="7" rx="1.6"/><rect x="3" y="16" width="7" height="7" rx="1.6"/><rect x="11.5" y="16" width="13" height="7" rx="1.6"/><rect x="26" y="16" width="12" height="7" rx="1.6"/><rect x="39.5" y="16" width="6" height="7" rx="1.6"/><rect x="3" y="25" width="11" height="7" rx="1.6"/><rect x="15.5" y="25" width="9" height="7" rx="1.6"/><rect x="26" y="25" width="13" height="7" rx="1.6"/><rect x="40.5" y="25" width="5" height="7" rx="1.6"/><rect x="3" y="34" width="7" height="7" rx="1.6"/><rect x="11.5" y="34" width="12" height="7" rx="1.6"/><rect x="25" y="34" width="8" height="7" rx="1.6"/><rect x="34.5" y="34" width="11" height="7" rx="1.6"/></svg>',
+  mur: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 9.5c0-1.6 1.2-2.5 2.8-2.5h7.6c1.6 0 2.6 1 2.6 2.6v4.8c0 1.5-1 2.6-2.6 2.6H6.6C5 17 4 16 4 14.4zm15.5-.6c.2-1.3 1.2-2 2.5-2h6.4c1.5 0 2.6 1.1 2.5 2.6l-.2 5c-.1 1.4-1.1 2.4-2.6 2.4h-6.4c-1.5 0-2.6-1.2-2.4-2.7zm13.3.8c0-1.5 1.1-2.7 2.6-2.7h5.9c1.5 0 2.7 1.2 2.7 2.7v4.6c0 1.5-1.2 2.7-2.7 2.7h-5.9c-1.5 0-2.6-1.2-2.6-2.7zM3.5 21.8c0-1.5 1.2-2.6 2.7-2.6h3.9c1.5 0 2.6 1.1 2.6 2.6v5.2c0 1.5-1.1 2.6-2.6 2.6H6.2c-1.5 0-2.7-1.1-2.7-2.6zm11.6.2c.1-1.5 1.3-2.8 2.8-2.8h8.3c1.6 0 2.7 1.3 2.6 2.9l-.3 4.8c-.1 1.5-1.3 2.7-2.8 2.7h-8c-1.6 0-2.8-1.3-2.7-2.8zm16.4-.3c0-1.4 1.1-2.5 2.5-2.5h9.6c1.4 0 2.5 1.1 2.5 2.5v5.4c0 1.4-1.1 2.5-2.5 2.5H34c-1.4 0-2.5-1.1-2.5-2.5zM4 34.3c0-1.5 1.2-2.7 2.7-2.7h8.7c1.5 0 2.6 1.2 2.6 2.7v4.5c0 1.5-1.1 2.7-2.6 2.7H6.7C5.2 41.5 4 40.3 4 38.8zm16.4.2c0-1.6 1.2-2.9 2.8-2.9h5.2c1.6 0 2.8 1.3 2.8 2.9v4.2c0 1.6-1.2 2.8-2.8 2.8h-5.2c-1.6 0-2.8-1.2-2.8-2.8zm13.6-.1c0-1.5 1.2-2.8 2.7-2.8h4.9c1.5 0 2.7 1.3 2.7 2.8v4.4c0 1.5-1.2 2.7-2.7 2.7h-4.9c-1.5 0-2.7-1.2-2.7-2.7z"/></svg>',
+  toit: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M2 32 22 13.5l2.6 2.8L4.6 34.8z"/><path fill-rule="evenodd" d="M22 13.5 46 34.5l-4.5 4.4L22 21.5zM26.8 21l3.4-3.3 2.4 2.1-3.4 3.3zm4.5 3.9 3.4-3.3 2.4 2.1-3.4 3.3zm4.5 3.9 3.4-3.3 2.4 2.1-3.4 3.3zm-4.6-12.2 3.4-3.3 2.4 2.1-3.4 3.3zm4.5 3.9 3.4-3.3 2.4 2.1-3.4 3.3z" opacity="1"/><path d="M34 9.5h5V19l-5-4.4z"/><path d="M15 31h4v3.4h-4zm5 0h4v3.4h-4zm-5 4.4h4v3.4h-4zm5 0h4v3.4h-4z"/></svg>',
+  terrasse: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4.0 43.5L16.2 43.5L17.4 36.5L7.0 36.5ZM17.9 43.5L30.1 43.5L29.2 36.5L18.8 36.5ZM31.8 43.5L44.0 43.5L41.0 36.5L30.6 36.5ZM7.4 35.5L17.5 35.5L18.7 28.5L10.4 28.5ZM18.9 35.5L29.1 35.5L28.2 28.5L19.8 28.5ZM30.5 35.5L40.6 35.5L37.6 28.5L29.3 28.5Z"/><path d="M24 6.5c-7.5 0-13 4.6-14 10.5h28c-1-5.9-6.5-10.5-14-10.5z"/><path d="M22.6 16h2.8v12h-2.8z"/></svg>',
+  renovation: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 22.5 19 8.5l16 14-2.6 2.9L30 23.3V38H8V23.3l-2.4 2.1zM27 9h4.5v6.6L27 11.7zM14.5 24h4v3.6h-4zm5.5 0h4v3.6h-4zm-5.5 5.1h4v3.6h-4zm5.5 0h4v3.6h-4z"/><path d="M29.5 46.5 33 35.8l8.6 4.8z"/><path d="M38.6 36.9l2.4-2.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="m40.2 34.6 4.2-4.4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+  bain: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><g transform="rotate(-35 24 24)"><rect x="8" y="8" width="14.8" height="14.8" rx="1"/><rect x="25.2" y="8" width="14.8" height="14.8" rx="1"/><rect x="8" y="25.2" width="14.8" height="14.8" rx="1"/><rect x="25.2" y="25.2" width="14.8" height="14.8" rx="1"/></g></svg>',
+  maison: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M2 23.5 24 5.5l22 18-2.3 2.8L24 10.2 4.3 26.3z"/><path d="M24 14.3 38.5 26l-1.6 2L24 17.6 11.1 28l-1.6-2z"/><path d="M33.5 7h4.5v8.6l-4.5-3.6z"/><path d="M8.5 27h3v16h-3zm7.5 0h3v16h-3zm6.5-4.2h3V43h-3zm7.5 4.2h3v16h-3zm7 0h3v16h-3z"/><path d="M8.5 33h10.5v2.6H8.5zm22 0H40v2.6h-9.5zM5 41h38v3H5z"/></svg>',
+  piscine: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M16.5 30V11.5a5 5 0 0 1 10 0h-3.2a1.8 1.8 0 0 0-3.6 0V30zm12 0V11.5a5 5 0 0 1 10 0h-3.2a1.8 1.8 0 0 0-3.6 0V30z"/><path d="M19.7 16h12v3h-12zm0 6.5h12v3h-12z"/><path d="M3 35.2c3.5 0 3.5-2.7 7-2.7s3.5 2.7 7 2.7 3.5-2.7 7-2.7 3.5 2.7 7 2.7 3.5-2.7 7-2.7 3.5 2.7 7 2.7v3.2c-3.5 0-3.5-2.7-7-2.7s-3.5 2.7-7 2.7-3.5-2.7-7-2.7-3.5 2.7-7 2.7-3.5-2.7-7-2.7S6.5 38.4 3 38.4zm0 6.3c3.5 0 3.5-2.7 7-2.7s3.5 2.7 7 2.7 3.5-2.7 7-2.7 3.5 2.7 7 2.7 3.5-2.7 7-2.7 3.5 2.7 7 2.7v3.2c-3.5 0-3.5-2.7-7-2.7s-3.5 2.7-7 2.7-3.5-2.7-7-2.7-3.5 2.7-7 2.7-3.5-2.7-7-2.7S6.5 44.7 3 44.7z"/></svg>',
   plomberie: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15v10"/><path d="M8 20h13a8 8 0 0 1 8 8v3"/><path d="M17 20v-7M12 13h10"/><path d="M32 39c0 1.9-1.3 3.5-3 3.5s-3-1.6-3-3.5 3-5.5 3-5.5 3 3.6 3 5.5z"/></svg>',
   elec: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 4 12 27h11l-2 17 15-23H25z"/></svg>',
   menuiserie: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 42V8h28v34"/><path d="M6 42h36"/><path d="M15 13h18v24H15z"/><circle cx="29" cy="26" r="1.4" fill="currentColor"/></svg>',
@@ -152,6 +153,7 @@ ${(noindex || !INDEX) ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:image" content="${S.url}${image}">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${preload}<link rel="stylesheet" href="/assets/css/style.css?v=${V.css}">
@@ -161,7 +163,7 @@ ${ld}
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="site-header${overlay ? ' over' : ''}">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="${esc(S.nom)} — accueil"><img class="k" src="/assets/img/logo-h.svg" alt="CRM — Cyril Rives Maçonnerie générale" width="254" height="56">${overlay ? '<img class="w" src="/assets/img/logo-h-blanc.svg" alt="" width="254" height="56">' : ''}</a>
+    <a class="brand" href="/" aria-label="${esc(S.nom)} — accueil"><img class="k" src="/assets/img/logo-h.svg" alt="CRM — Cyril Rives Maçonnerie, maçonnerie générale" width="292" height="56">${overlay ? '<img class="w" src="/assets/img/logo-h-blanc.svg" alt="" width="292" height="56">' : ''}</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu">${I.menu}</button>
     <nav class="nav" id="nav" aria-label="Navigation principale">
       ${navHtml}
@@ -193,8 +195,9 @@ function footer() {
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-logo">
-        <img src="/assets/img/logo-h-blanc.svg" alt="CRM — Cyril Rives Maçonnerie générale" width="210" height="51" loading="lazy">
-        <p style="max-width:32ch">${esc(S.slogan)}<br>Maçonnerie générale à ${esc(S.adresse.ville)} et dans le Gard.</p>
+        <img src="/assets/img/logo-blanc.svg" alt="CRM — Cyril Rives Maçonnerie, maçonnerie générale" width="250" height="131" loading="lazy">
+        <p class="script foot-devise">${esc(S.devise).replace(', ', ',<br>')}</p>
+        <p style="max-width:32ch">Maçonnerie générale à ${esc(S.adresse.ville)} et dans le Gard.</p>
         <p><a href="${S.facebook}" rel="noopener" target="_blank" style="display:inline-flex;gap:10px;align-items:center"><span style="width:18px;display:inline-flex">${I.fb}</span>Nos chantiers sur Facebook</a></p>
       </div>
       <div><h2 class="fh">Métiers</h2><ul>${METIERS.map(m => `<li><a href="/metiers/${m.slug}/">${esc(m.nom)}</a></li>`).join('')}</ul></div>
@@ -243,10 +246,11 @@ const pageHero = ({ kicker, h1, lead, crumbItems, btns = true, img, cap, bg, wal
   ${crumbItems ? crumbs(crumbItems) : ''}<div><span class="eyebrow">${kicker}</span></div><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${extra}
   ${btns ? `<div class="btns"><a class="btn btn-primary" href="/contact/">Demander un devis gratuit</a><a class="btn btn-line" href="tel:${S.telephoneLien}">${I.phone} ${esc(S.telephone)}</a></div>` : ''}
 </div>${img ? `<div class="ph"><img src="${img}" alt="" width="800" height="900" fetchpriority="high">${cap ? `<span class="ph-cap"><b>${esc(cap[0])}</b>${esc(cap[1] || '')}</span>` : ''}</div>` : ''}${bg && bg.credit ? `<p class="ph-credit">${bg.credit}</p>` : ''}</section>`;
-const cta = (titre = 'Parlons de votre <em>projet.</em>', texte = 'La visite et le devis sont gratuits, sans engagement. Nous vous rappelons sous 48 h.') => `<section class="cta on-dark"><div class="wrap">
+const CTA_WAVE = '<svg class="cta-wave" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92C330 30 760 22 1120 52c130 11 230 26 320 44v74H0z" fill="#7E1C2B"/><path d="M1035 170 1440 64v106z" fill="#0B0B0C"/><path d="M430 150c210-26 470-28 700-8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/></svg>';
+const cta = (titre = 'Parlons de votre <em>projet.</em>', texte = 'La visite et le devis sont gratuits, sans engagement. Nous vous rappelons sous 48 h.') => `<section class="cta"><div class="wrap">
   <div class="reveal"><h2>${titre}</h2><p class="lead">${texte}</p></div>
   <div class="side reveal"><a class="tel-big" href="tel:${S.telephoneLien}">${esc(S.telephone)}</a><div class="btns"><a class="btn btn-primary" href="/contact/">Demander un devis ${I.arrow}</a></div></div>
-</div></section>`;
+</div>${CTA_WAVE}<p class="cta-slogan script" aria-hidden="true">${esc(S.slogan)}</p></section>`;
 
 const mCards = (list, more = false) => `<div class="mcards${more ? ' mini' : ''}">${list.map(m => `<a class="mcard reveal" href="/metiers/${m.slug}/"><span class="mcard-ph">${pimg(`/assets/photos/${MENU_PH[m.slug] || 'mas-pierre'}.jpg`, '(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw', 'alt="" loading="lazy" width="600" height="450"')}${m.slug === 'piscines' ? '<em class="mcard-b">Notre passion</em>' : ''}</span><span class="mcard-t"><span class="mcard-ic">${I[m.icone] || ''}</span><b>${esc(m.nom)}</b><small>${esc(m.accroche)}</small><span class="mcard-go">Découvrir ${I.arrow}</span></span></a>`).join('')}${more ? `<a class="mcard mcard-all reveal" href="/metiers/"><span class="mcard-t"><b>Tous nos <em>savoir-faire.</em></b><small>${METIERS.length} métiers, du gros œuvre aux finitions.</small><span class="mcard-go">Voir tout ${I.arrow}</span></span></a>` : ''}</div>`;
 const exBadge = o => o.exemple ? '<span class="badge ex">Exemple</span>' : '';
@@ -328,6 +332,8 @@ const heroImg = (s, i) => {
     : `<picture><source media="${HERO_MQ}" data-srcset="${m}"><img data-src="/assets/hero/${s.f}-1200.jpg" data-srcset="${set}" sizes="100vw" alt="" width="2048" height="1536" data-cap="${esc(s.titre)}" data-lieu="${esc(s.lieu)}"></picture>`;
 };
 const H0 = HERO_SLIDES[0].f;
+// Les savoir-faire de la carte de visite (déc. 2026), reliés aux pages métier
+const SAVOIRS = [['renovation', 'Rénovation'], ['construction-extension', 'Neuf'], ['piscines', 'Piscine'], ['toitures-genoises', 'Toiture'], ['enduits-facades', 'Façade pierre'], ['murs-clotures', 'Bâti de pierres'], ['salles-de-bain', 'Carrelage'], ['terrasses-exterieurs', 'Terrasses']];
 
 add('/', {
   overlay: true,
@@ -352,7 +358,8 @@ add('/', {
     <div class="hero-prog"><span class="n">01</span><span class="bars">${HERO_SLIDES.map((s, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</span><span>${String(HERO_SLIDES.length).padStart(2, '0')}</span></div>
   </div></div>
 </section>
-<nav class="strip" id="suite" aria-label="Nos principaux métiers">${STRIP.map((x, i) => `<a href="/metiers/${x.m.slug}/">${pimg(x.img, '(max-width: 900px) 50vw, 25vw', 'alt="" loading="lazy" width="540" height="660"')}<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="lbl"><b>${esc(x.m.nom)}</b><span>Découvrir ${I.arrow}</span></span></a>`).join('')}</nav>
+<nav class="savoirs" id="suite" aria-label="Nos savoir-faire"><div class="wrap"><ul>${SAVOIRS.map(([slug, lbl]) => M[slug] ? `<li><a href="/metiers/${slug}/">${I[M[slug].icone]}<span>${lbl}</span></a></li>` : '').join('')}</ul></div></nav>
+<nav class="strip" aria-label="Nos principaux métiers">${STRIP.map((x, i) => `<a href="/metiers/${x.m.slug}/">${pimg(x.img, '(max-width: 900px) 50vw, 25vw', 'alt="" loading="lazy" width="540" height="660"')}<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="lbl"><b>${esc(x.m.nom)}</b><span>Découvrir ${I.arrow}</span></span></a>`).join('')}</nav>
 
 <section class="section">
   <div class="wrap intro">
@@ -695,7 +702,7 @@ add('/contact/', {
 if (AVIS_URL) add('/avis/', {
   title: 'Laisser un avis | CRM Maçonnerie Générale', desc: 'Laissez un avis Google sur CRM Maçonnerie Générale.', noindex: true,
   body: `<section class="section avis-qr"><div class="wrap" style="text-align:center">
-  <img src="/assets/img/logo.svg" alt="CRM — Cyril Rives Maçonnerie générale" width="200" height="117">
+  <img src="/assets/img/logo.svg" alt="CRM — Cyril Rives Maçonnerie, maçonnerie générale" width="240" height="126">
   <h1 style="margin:30px 0 10px">Merci pour <em>votre confiance.</em></h1>
   <p class="lead" style="margin:0 auto 30px">Votre avis compte : il aide d'autres familles à nous trouver. Scannez le code ou cliquez ci-dessous.</p>
   ${existsSync(join(ROOT, 'src/assets/img/qr-avis.svg')) ? '<img class="qr" src="/assets/img/qr-avis.svg" alt="QR code pour laisser un avis Google" width="260" height="260">' : ''}
