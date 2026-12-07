@@ -1066,3 +1066,97 @@ html:not(.js) .wa-float{opacity:1;visibility:visible;transform:none}
   .works .w.big{grid-column:span 6;grid-row:auto}
   .works .w.big .ph{aspect-ratio:8/3.3;flex:none;min-height:0}
 }
+
+/* ===== Pages plus pleines (déc. 2026) ===== */
+/* Accueil : repères chiffrés sous « Qui sommes-nous » */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;margin:clamp(28px,3vw,44px) 0 0;max-width:520px}
+.facts div{border-left:2px solid var(--bdx);padding-left:16px}
+.facts dt{font:500 clamp(2rem,2.8vw,2.7rem)/1 var(--serif);color:var(--ink);letter-spacing:-.02em}
+.facts dd{margin:8px 0 0;font-size:.88rem;line-height:1.4;color:var(--mute)}
+
+/* Réalisations : « en direct » sur deux colonnes */
+.direct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:28px clamp(32px,4vw,72px);align-items:start}
+.direct-t h2{margin-bottom:16px}
+.direct-t p{color:var(--mute);margin:0 0 24px}
+.journal.n1{grid-template-columns:minmax(0,420px)}
+.journal.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.journal .post{border:1px solid var(--line)}
+.journal.n2 .post .ph,.journal.n1 .post .ph{aspect-ratio:4/3}
+@media (max-width:1000px){.direct{grid-template-columns:1fr}}
+@media (max-width:600px){.journal.n2{grid-template-columns:1fr}}
+
+/* Contact sur fond clair (pages communes, articles) */
+.contact-card{background:#fff;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--bdx)}
+.contact-card .line{border-bottom-color:var(--line)}
+.contact-card svg{color:var(--bdx)}
+.contact-card b{color:var(--mute)}
+
+/* Conseils : un article en vedette, grille sans trou */
+.grid.arts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.arts .feat{grid-column:span 2;grid-row:span 2}
+.arts .feat .ph{aspect-ratio:auto;flex:1;min-height:320px}
+.arts .feat h3{font-size:clamp(1.6rem,2.2vw,2.2rem)}
+.arts .feat .body p{font-size:1.05rem}
+@media (max-width:1100px){.grid.arts{grid-template-columns:repeat(2,minmax(0,1fr))}.arts .feat{grid-row:auto}.arts .feat .ph{aspect-ratio:16/9;flex:none;min-height:0}}
+@media (max-width:600px){.grid.arts{grid-template-columns:1fr}.arts .feat{grid-column:auto}}
+
+/* Article : sommaire à gauche, texte au centre, contact à droite (le sommaire disparaît sur écran moyen) */
+.art-grid{display:grid;grid-template-columns:minmax(0,820px) minmax(280px,380px);grid-template-areas:"prose side";justify-content:space-between;gap:40px clamp(40px,5vw,110px);align-items:start}
+.art-grid .prose{grid-area:prose;max-width:820px}
+.art-toc{display:none}
+.art-side{grid-area:side;position:sticky;top:110px;display:grid;gap:22px}
+@media (min-width:1400px){
+  .art-grid{grid-template-columns:minmax(220px,300px) minmax(0,820px) minmax(280px,380px);grid-template-areas:"toc prose side"}
+  .art-toc{display:block;grid-area:toc;position:sticky;top:110px}
+}
+@media (min-width:1900px){.art-grid .prose{font-size:1.14rem}}
+.art-k{margin:0 0 12px;font:700 .74rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--bdx)}
+.art-toc ol{list-style:none;margin:0;padding:0;counter-reset:t;border-top:1px solid var(--line)}
+.art-toc li{counter-increment:t;border-bottom:1px solid var(--line)}
+.art-toc a{display:flex;gap:12px;padding:12px 0;text-decoration:none;font-size:.94rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.art-toc a::before{content:counter(t);font:600 .95rem var(--serif);color:var(--bdx);min-width:14px}
+.art-toc a:hover{color:var(--bdx)}
+.art-side .contact-card{padding:24px}
+.art-side .contact-card h3{font-size:1.4rem;margin-bottom:8px}
+.art-met{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;color:#fff;text-decoration:none}
+.art-met img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.art-met::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.8),rgba(11,11,12,.05) 60%)}
+.art-met span{position:absolute;left:18px;bottom:16px;z-index:1}
+.art-met small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#E4DDD2}
+.art-met b{font:500 1.35rem/1.2 var(--serif)}
+.art-met>svg{position:absolute;right:16px;bottom:18px;z-index:1;width:20px;height:20px}
+.art-met:hover img{transform:scale(1.05)}
+.prose h2{scroll-margin-top:110px}
+@media (max-width:1000px){.art-grid{grid-template-columns:1fr;grid-template-areas:"prose" "side"}.art-side{position:static;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+
+/* Qui sommes-nous : preuves en photos, citations illustrées, engagements avec pictogrammes */
+.proofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.2vw,32px)}
+.proof{margin:0}
+.proof-ph{aspect-ratio:4/3;overflow:hidden;background:var(--stone);margin-bottom:18px}
+.proof-ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.proof:hover .proof-ph img{transform:scale(1.04)}
+.proof h3{font-size:1.4rem;margin-bottom:8px}
+.proof p{margin:0;color:var(--mute);font-size:.96rem}
+@media (max-width:1000px){.proofs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.proofs{grid-template-columns:1fr}.proof-ph{aspect-ratio:16/9;margin-bottom:12px}}
+.quote.has-ph{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:start;padding:22px;border:1px solid var(--line)}
+.quote-ph{aspect-ratio:1;overflow:hidden;background:var(--stone)}
+.quote-ph img{width:100%;height:100%;object-fit:cover}
+.quote.has-ph blockquote{margin-top:0}
+@media (max-width:560px){.quote.has-ph{grid-template-columns:72px 1fr;gap:14px;padding:16px}.quote.has-ph blockquote{font-size:1.1rem}}
+.points.with-ic .point{border-top:0;padding-top:0}
+.points.with-ic .etape-ic{margin-bottom:14px}
+
+/* Pages légales : texte réparti en colonnes */
+.wrap.legal{columns:3 400px;column-gap:clamp(40px,5vw,88px)}
+.legal h2{break-after:avoid;margin-top:0;padding-top:1.2em}
+.legal h2:first-child{padding-top:0}
+.legal p{break-inside:avoid;max-width:none}
+.legal ul{margin-top:0}
+
+/* Secteur : liste des communes sur deux colonnes sur grand écran */
+@media (min-width:1700px){
+  .zone-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .zone-l{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}
+  .zone-l .zone-check{grid-column:1 / -1}
+}

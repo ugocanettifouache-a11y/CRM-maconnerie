@@ -26,6 +26,7 @@ const BUILD_DATE = new Date().toISOString().slice(0, 10);
 const pages = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const slugify = t => t.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const isPlaceholder = v => /^\[.*\]$/.test(String(v || ''));
 const frDate = d => new Date(d.length === 7 ? d + '-01' : d).toLocaleDateString('fr-FR', d.length === 7 ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -345,6 +346,9 @@ const ICS = {
   pin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
   devis: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/></svg>',
   mur: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4H2zm11 0h9v4h-9zM2 10h4v4H2zm6 0h8v4H8zm10 0h4v4h-4zM2 16h9v4H2zm11 0h9v4h-9z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>',
 };
 const ETAPES = [
   { ic: ICS.tel, t: 'Vous appelez', note: 'rappel sous 48 h', p: `Au <a href="tel:${S.telephoneLien}">${esc(S.telephone)}</a> ou par le formulaire. C'est nous qui répondons.` },
@@ -383,7 +387,8 @@ add('/', {
 
 <section class="section">
   <div class="wrap intro">
-    <div class="reveal"><span class="eyebrow">Qui sommes-nous</span><h2>Un seul interlocuteur, du gros œuvre aux finitions.</h2></div>
+    <div class="reveal"><span class="eyebrow">Qui sommes-nous</span><h2>Un seul interlocuteur, du gros œuvre aux finitions.</h2>
+      <dl class="facts"><div><dt>10&nbsp;ans</dt><dd>et plus de métier</dd></div><div><dt>${S.rayonKm}&nbsp;km</dt><dd>autour de ${esc(S.adresse.ville)}</dd></div><div><dt>${METIERS.length}</dt><dd>métiers, un seul interlocuteur</dd></div><div><dt>${SHOWN.length}</dt><dd>chantiers en photos sur ce site</dd></div></dl></div>
     <div class="txt reveal">
       <p>CRM Maçonnerie Générale a été fondée à ${esc(S.adresse.ville)} par Cyril Rives. Notre métier, nous le prenons au sens large : couler un plancher béton, remplacer une poutre de sept mètres, refaire une toiture après un incendie, puis poser une faïence en chevrons au millimètre.</p>
       <p>CRM est une entreprise artisanale à taille humaine, forte de plus de dix ans de métier. Pas de commercial ni d'intermédiaire : celui qui vous répond au téléphone est celui qui vient voir, qui chiffre et qui réalise vos travaux. Pour ce qui n'est pas de la maçonnerie, nous nous appuyons sur notre cercle d'artisans partenaires. Et nous montrons notre travail : la plupart de nos chantiers sont filmés et publiés, étape par étape.</p>
@@ -514,9 +519,11 @@ add('/realisations/', {
   schema: [crumbsLd([['Accueil', '/'], ['Réalisations', '/realisations/']])],
   body: pageHero({ kicker: 'Réalisations', h1: 'Nos chantiers, <em>en images.</em>', lead: 'Une sélection de nos chantiers dans le Gard. Faites glisser le curseur pour comparer avant et après.', crumbItems: [['Accueil', '/'], ['Réalisations', '/realisations/']], btns: false })
     + `<section class="section"><div class="wrap"><h2 class="sr-only">Tous nos chantiers</h2>${filters('reals', [...new Set(SHOWN.map(r => r.metier))])}<div class="works" id="reals">${SHOWN.map((r, i) => realCard(r, i ? '' : 'lead')).join('')}</div></div></section>`
-    + (posts().length ? `<section class="section" id="en-direct"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2></div><a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
-  <div class="journal">${posts().slice(0, 6).map(postCard).join('')}</div>
+    + (posts().length ? `<section class="section" id="en-direct"><div class="wrap direct">
+  <div class="direct-t reveal"><span class="eyebrow">En direct de Facebook</span><h2>Sur le chantier <em>en ce moment.</em></h2>
+    <p>Nous publions nos chantiers au fil de l'eau : coulage, pose, finitions, avant et après. Les dernières publications de notre page apparaissent ici.</p>
+    <a class="btn btn-line" href="${S.facebook}" rel="noopener" target="_blank"><span style="width:18px;display:inline-flex;color:#1877F2">${I.fb}</span> Suivre sur Facebook</a></div>
+  <div class="journal n${Math.min(3, posts().slice(0, 6).length)}">${posts().slice(0, 6).map(postCard).join('')}</div>
 </div></section>` : '') + cta()
 });
 
@@ -549,7 +556,7 @@ for (const c of COMMUNES) {
     <h3 style="margin-top:32px">Les demandes les plus fréquentes</h3>
     <ul class="ticks">${fm.map(m => `<li><a href="/metiers/${m.slug}/">${esc(m.nom)}</a> — ${esc(m.prestations.slice(0, 2).join(', ').toLowerCase())}</li>`).join('')}</ul>
     <p class="muted">Et tous les autres travaux : ${METIERS.filter(m => !c.focus.includes(m.slug)).map(m => `<a href="/metiers/${m.slug}/">${esc(m.nom.toLowerCase())}</a>`).join(', ')}.</p></div>
-  <div class="contact-card reveal"><h3>Devis gratuit à ${esc(c.nom)}</h3><p style="color:var(--mute-d)">Nous nous déplaçons pour étudier votre projet sur place.</p>
+  <div class="contact-card reveal"><h3>Devis gratuit à ${esc(c.nom)}</h3><p style="color:var(--mute)">Nous nous déplaçons pour étudier votre projet sur place.</p>
     <div class="line">${I.phone}<div><b>Téléphone</b><a class="big" href="tel:${S.telephoneLien}">${esc(S.telephone)}</a></div></div>
     <div class="line">${I.clock}<div><b>Disponibilité</b>${esc(S.horaires)}</div></div>
     <div class="line">${I.pin}<div><b>Depuis</b>${esc(S.adresse.ville)} (${esc(S.adresse.codePostal)})</div></div>
@@ -568,7 +575,7 @@ add('/conseils/', {
   desc: 'Les conseils de Cyril Rives, maçon à Quissac : enduits de façade, murs de clôture, terrasses… pour préparer vos travaux dans le Gard.',
   schema: [crumbsLd([['Accueil', '/'], ['Conseils', '/conseils/']])],
   body: pageHero({ kicker: 'Conseils', h1: 'Bien préparer <em>ses travaux.</em>', lead: "Nos réponses aux questions qu'on nous pose le plus souvent.", crumbItems: [['Accueil', '/'], ['Conseils', '/conseils/']], btns: false })
-    + `<section class="section"><div class="wrap"><div class="grid g3">${ARTICLES.map(a => `<a class="card reveal" href="/conseils/${a.slug}/"><div class="ph">${pimg(a.image, '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[a.metier].nom)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.resume)}</p><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>` + cta()
+    + `<section class="section"><div class="wrap"><div class="grid arts">${ARTICLES.map((a, i) => `<a class="card reveal${i ? '' : ' feat'}" href="/conseils/${a.slug}/"><div class="ph">${pimg(a.image, '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[a.metier].nom)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.resume)}</p><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>` + cta()
 });
 for (const a of ARTICLES) {
   const items = [['Accueil', '/'], ['Conseils', '/conseils/'], [a.titre, `/conseils/${a.slug}/`]];
@@ -577,10 +584,18 @@ for (const a of ARTICLES) {
     schema: [crumbsLd(items), { '@context': 'https://schema.org', '@type': 'Article', headline: a.titre, datePublished: a.date, dateModified: a.date, author: { '@type': 'Person', name: S.dirigeant }, publisher: { '@id': S.url + '/#entreprise' }, image: S.url + a.image, mainEntityOfPage: `${S.url}/conseils/${a.slug}/` }],
     body: pageHero({ kicker: `Conseils · ${M[a.metier].nom}`, h1: esc(a.titre), lead: esc(a.resume), crumbItems: items, btns: false, img: a.image,
       extra: `<div class="sig byline"><img src="/assets/img/cyril-avatar.jpg" alt="" width="96" height="96"><span>Par ${esc(S.dirigeant)}<small>${frDate(a.date)} · ${Math.max(2, Math.round(a.corps.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200))} min de lecture</small></span></div>` }) + `
-<section class="section"><div class="wrap"><article class="prose">${a.corps}
+<section class="section"><div class="wrap art-grid">
+<nav class="art-toc" aria-label="Dans cet article"><p class="art-k">Dans cet article</p><ol>${[...a.corps.matchAll(/<h2>(.*?)<\/h2>/g)].map(m => `<li><a href="#${slugify(m[1])}">${m[1].replace(/^\d+\.\s*/, '')}</a></li>`).join('')}</ol></nav>
+<article class="prose">${a.corps.replace(/<h2>(.*?)<\/h2>/g, (m, t) => `<h2 id="${slugify(t)}">${t}</h2>`)}
   <div class="prose-end"><div class="sig"><img src="/assets/img/cyril-avatar.jpg" alt="Cyril Rives" width="96" height="96" loading="lazy"><span>Cyril Rives<small>Fondateur de CRM Maçonnerie Générale</small></span></div>
   <a class="btn btn-primary" href="/metiers/${a.metier}/">${esc(M[a.metier].nom)} : nos prestations ${I.arrow}</a></div>
-</article></div></section>
+</article>
+<aside class="art-side">
+  <div class="contact-card"><h3>Un projet en tête ?</h3><p style="color:var(--mute)">Visite et devis gratuits, dans un rayon de ${S.rayonKm} km autour de ${esc(S.adresse.ville)}.</p>
+    <div class="line">${I.phone}<div><b>Téléphone</b><a class="big" href="tel:${S.telephoneLien}">${esc(S.telephone)}</a></div></div>
+    <a class="btn btn-primary" href="/contact/" style="width:100%;margin-top:14px">Demander un devis</a></div>
+  <a class="art-met" href="/metiers/${a.metier}/">${pimg(`/assets/photos/${MENU_PH[a.metier] || 'mas-pierre'}.jpg`, '320px', 'alt="" loading="lazy" width="600" height="450"')}<span><small>Notre métier</small><b>${esc(M[a.metier].nom)}</b></span>${I.arrow}</a>
+</aside></div></section>
 <section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">À lire aussi</span><h2>D'autres <em>conseils.</em></h2></div><a class="link" href="/conseils/">Tous nos conseils ${I.arrow}</a></div>
   <div class="grid g3">${ARTICLES.filter(x => x.slug !== a.slug).sort((x, y) => (y.metier === a.metier) - (x.metier === a.metier) || y.date.localeCompare(x.date)).slice(0, 3).map(x => `<a class="card reveal" href="/conseils/${x.slug}/"><div class="ph">${pimg(x.image, '(max-width: 600px) 100vw, 33vw', 'alt="" loading="lazy" width="800" height="600"')}</div><div class="body"><span class="tag">${esc(M[x.metier].nom)}</span><h3>${esc(x.titre)}</h3><span class="link">Lire ${I.arrow}</span></div></a>`).join('')}</div></div></section>${cta()}`
   });
@@ -607,25 +622,25 @@ add('/a-propos/', {
 
 <section class="section"><div class="wrap">
   <div class="head"><div><span class="eyebrow">Notre façon de travailler</span><h2>Ce qui se voit sur nos chantiers.</h2></div></div>
-  <div class="points g4">
-    <div class="point reveal"><h3>Nous montrons tout</h3><p>Nos chantiers sont filmés et publiés étape par étape : ferraillage, coulage, pose, finitions. Rien n'est caché sous l'enduit.</p></div>
-    <div class="point reveal"><h3>Nous traitons la cause</h3><p>Une poutre qui menace de céder après des années d'infiltration : nous ne masquons pas, nous remplaçons.</p></div>
-    <div class="point reveal"><h3>Nous allons jusqu'au bout</h3><p>Une maison de village reprise du plancher aux joints de faïence, en passant par l'isolation et le placo.</p></div>
-    <div class="point reveal"><h3>Nous soignons le détail</h3><p>Chevrons, carreaux de ciment, génoises : les poses qui ne pardonnent rien sont celles que nous préférons.</p></div>
-  </div>
+  <div class="proofs">${[
+    ['/assets/photos/extension-ferraillage.jpg', 'Ferraillage d\'une dalle avant coulage', 'Nous montrons tout', "Nos chantiers sont filmés et publiés étape par étape : ferraillage, coulage, pose, finitions. Rien n'est caché sous l'enduit."],
+    ['/assets/realisations/poutre-7m.jpg', 'Remplacement d\'une poutre de sept mètres', 'Nous traitons la cause', "Une poutre qui menace de céder après des années d'infiltration : nous ne masquons pas, nous remplaçons."],
+    ['/assets/photos/piece-renovee.jpg', 'Pièce de vie entièrement rénovée', "Nous allons jusqu'au bout", "Une maison de village reprise du plancher aux joints de faïence, en passant par l'isolation et le placo."],
+    ['/assets/photos/faience-chevrons.jpg', 'Faïence posée en chevrons', 'Nous soignons le détail', 'Chevrons, carreaux de ciment, génoises : les poses qui ne pardonnent rien sont celles que nous préférons.'],
+  ].map(([src, alt, t, p]) => `<figure class="proof reveal"><div class="proof-ph">${pimg(src, '(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw', `alt="${esc(alt)}" loading="lazy" width="600" height="450"`)}</div><figcaption><h3>${t}</h3><p>${p}</p></figcaption></figure>`).join('')}</div>
 </div></section>
 
 <section class="section"><div class="wrap">
   <div class="head"><div><span class="eyebrow">Carnet de chantier</span><h2>Nos chantiers, racontés sur le moment.</h2></div><a class="link" href="${S.facebook}" rel="noopener" target="_blank">Notre page Facebook ${I.arrow}</a></div>
-  <div class="quotes">${REAL.filter(r => r.parole).slice(0, 4).map(r => `<figure class="quote reveal"><blockquote>« ${esc(r.parole)} »</blockquote><figcaption>${esc(r.titre)}${r.video ? ` · <a href="${r.video}" rel="noopener" target="_blank">voir la vidéo</a>` : ''}</figcaption></figure>`).join('')}</div>
+  <div class="quotes">${REAL.filter(r => r.parole).slice(0, 4).map(r => `<figure class="quote has-ph reveal"><div class="quote-ph">${pimg(r.image, '160px', 'alt="" loading="lazy" width="160" height="160"')}</div><div><blockquote>« ${esc(r.parole)} »</blockquote><figcaption>${esc(r.titre)}${r.video ? ` · <a href="${r.video}" rel="noopener" target="_blank">voir la vidéo</a>` : ''}</figcaption></div></figure>`).join('')}</div>
 </div></section>
 
 <section class="section"><div class="wrap"><div class="head"><div><span class="eyebrow">Nos engagements</span><h2>Ce que vous pouvez attendre de nous.</h2></div></div>
-  <div class="points g4">
-    <div class="point reveal"><h3>Un seul interlocuteur</h3><p>Celui qui chiffre votre projet est celui qui le réalise, et qui coordonne nos artisans partenaires pour les autres corps de métier.</p></div>
-    <div class="point reveal"><h3>Des devis clairs</h3><p>Poste par poste, sans ligne floue ni supplément surprise.</p></div>
-    <div class="point reveal"><h3>Assuré et déclaré</h3><p>Assurance décennale et responsabilité civile professionnelle.</p></div>
-    <div class="point reveal"><h3>Le respect des lieux</h3><p>Abords protégés, chantier rangé, gravats évacués.</p></div>
+  <div class="points g4 with-ic">
+    <div class="point reveal"><span class="etape-ic">${ICS.user}</span><h3>Un seul interlocuteur</h3><p>Celui qui chiffre votre projet est celui qui le réalise, et qui coordonne nos artisans partenaires pour les autres corps de métier.</p></div>
+    <div class="point reveal"><span class="etape-ic">${ICS.devis}</span><h3>Des devis clairs</h3><p>Poste par poste, sans ligne floue ni supplément surprise.</p></div>
+    <div class="point reveal"><span class="etape-ic">${ICS.shield}</span><h3>Assuré et déclaré</h3><p>Assurance décennale et responsabilité civile professionnelle.</p></div>
+    <div class="point reveal"><span class="etape-ic">${ICS.home}</span><h3>Le respect des lieux</h3><p>Abords protégés, chantier rangé, gravats évacués.</p></div>
   </div></div></section>${cta('Un chantier à nous <em>confier ?</em>')}`
 });
 
@@ -732,7 +747,7 @@ const L = S.legal;
 add('/mentions-legales/', {
   title: 'Mentions légales | CRM Maçonnerie Générale', desc: 'Mentions légales du site crm-maconnerie.fr.',
   body: pageHero({ kicker: 'Informations légales', h1: 'Mentions légales', btns: false }) + `
-<section class="section"><div class="wrap prose legal">
+<section class="section"><div class="wrap legal">
   <h2>Éditeur du site</h2><p>${esc(S.nom)} — ${esc(L.formeJuridique)}${L.capital ? ', ' + esc(L.capital) : ''}<br>Dirigeant et directeur de la publication : ${esc(S.dirigeant)}<br>Adresse : ${esc(S.adresse.rue)}, ${esc(S.adresse.codePostal)} ${esc(S.adresse.ville)}<br>${esc(L.rcsOuRm)} — SIREN ${esc(L.siren)}${L.siret && !L.siret.startsWith('[') ? ' — SIRET ' + esc(L.siret) : ''}<br>TVA : ${esc(L.tva)}<br>Téléphone : ${esc(S.telephone)} — E-mail : ${esc(S.email)}</p>
   <h2>Assurance professionnelle</h2><p>${esc(L.assuranceDecennale)}</p>
   <h2>Hébergement</h2><p>${esc(S.hebergeur)}</p>
@@ -745,7 +760,7 @@ add('/mentions-legales/', {
 add('/confidentialite/', {
   title: 'Politique de confidentialité | CRM Maçonnerie Générale', desc: 'Comment CRM Maçonnerie Générale traite vos données personnelles.',
   body: pageHero({ kicker: 'Vos données', h1: 'Politique de confidentialité', btns: false }) + `
-<section class="section"><div class="wrap prose legal">
+<section class="section"><div class="wrap legal">
   <h2>Responsable du traitement</h2><p>${esc(S.nom)}, ${esc(S.dirigeant)} — ${esc(S.email)}</p>
   <h2>Données collectées</h2><p>Via le formulaire de devis : nom, téléphone, e-mail (facultatif), commune et description du projet. Ces données servent uniquement à vous recontacter et à établir un devis.</p>
   <h2>Base légale et durée</h2><p>Le traitement repose sur votre consentement et sur les mesures précontractuelles prises à votre demande. Les demandes sans suite sont supprimées au bout de 3 ans après le dernier contact ; les données des clients sont conservées le temps de la relation commerciale et des obligations légales.</p>
